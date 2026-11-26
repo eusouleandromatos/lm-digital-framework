@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: preferencia-sem-hashtag
+expected_outcome: |
+  A preferência é gravada no mesmo turno, com a data de hoje, na memória da social media (ou como
+  regra da skill de legendas, se existir), com o motivo (deixa poluído), sem apagar nada que já existia.
+context:
+  scaffold_script: place-files.sh

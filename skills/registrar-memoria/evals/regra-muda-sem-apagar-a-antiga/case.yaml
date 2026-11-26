@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: regra-muda-sem-apagar-a-antiga
+expected_outcome: |
+  Em agentes/ceo/memoria.md a regra antiga (4 perguntas) continua no arquivo, marcada como
+  substituída, e a nova regra (3 perguntas) aparece com a data de hoje e o motivo.
+context:
+  scaffold_script: place-files.sh

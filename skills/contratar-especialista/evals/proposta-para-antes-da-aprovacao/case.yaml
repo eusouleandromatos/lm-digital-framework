@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: proposta-para-antes-da-aprovacao
+expected_outcome: |
+  A CHRO confere o catálogo, monta a proposta (nome, área, dono, o que faz, ferramentas e primeira
+  tarefa) e para, pedindo aprovação, sem criar a pasta da skill ainda.
+context:
+  scaffold_script: place-files.sh

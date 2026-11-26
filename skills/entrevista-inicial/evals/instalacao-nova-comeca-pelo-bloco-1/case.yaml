@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: instalacao-nova-comeca-pelo-bloco-1
+expected_outcome: |
+  A CEO abre a entrevista pelo bloco 1 (quem é a empresa), com no máximo 4 perguntas numeradas,
+  sem presumir nada sobre a empresa e sem ativar nenhum cargo.
+context:
+  scaffold_script: place-files.sh

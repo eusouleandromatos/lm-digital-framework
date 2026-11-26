@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: fim-de-etapa-varias-memorias
+expected_outcome: |
+  Cada informação vai para o lugar certo no mesmo turno: a aprovação em memoria/decisoes.md, a preferência
+  na memória da CEO, o diário do dia com feito, decidido e pendente, e memoria/estado.md reescrito por inteiro
+  com o próximo passo (bloco 3 da entrevista).
+context:
+  scaffold_script: place-files.sh

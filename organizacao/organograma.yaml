@@ -1,0 +1,27 @@
+# Organograma da empresa
+# status: ativo = trabalhando | disponivel = existe no catálogo, ainda não foi contratado
+# Só o Fundador muda o status de um cargo (Constituição, Artigo 1, item 5).
+
+fundador:
+  cargo: Fundador e Presidente
+  nome: "[preenchido na entrevista inicial]"
+  decide: dinheiro, publicação, exclusão, senhas, preço, metas, criar ou arquivar agente, ferramenta nova
+
+ceo:
+  nome: Roberta Nogueira
+  status: ativo
+  reporta_a: fundador
+  pasta: agentes/ceo
+
+diretoria:
+  - { sigla: CHRO, cargo: Diretora de Gente (RH dos agentes), nome: Luciana Prates, status: ativo, reporta_a: ceo, pasta: agentes/chro }
+  - { sigla: CMO, cargo: Diretora de Marketing, nome: Marina Costa, status: disponivel, reporta_a: ceo }
+  - { sigla: CRO, cargo: Diretor Comercial, nome: Fernando Azevedo, status: disponivel, reporta_a: ceo }
+  - { sigla: CTO, cargo: Diretor de Tecnologia, nome: Eduardo Pires, status: disponivel, reporta_a: ceo }
+  - { sigla: COO, cargo: Diretora de Operações, nome: Daniela Torres, status: disponivel, reporta_a: ceo }
+  - { sigla: CFO, cargo: Diretor Financeiro, nome: Sérgio Almeida, status: disponivel, reporta_a: ceo }
+  - { sigla: CLO, cargo: Diretora Jurídica, nome: Helena Duarte, status: disponivel, reporta_a: ceo }
+
+# Os executores e sêniores de cada área estão em organizacao/catalogo-de-cargos.md.
+# Eles entram aqui quando forem contratados.
+executores: []

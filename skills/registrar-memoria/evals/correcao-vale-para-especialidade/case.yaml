@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: correcao-vale-para-especialidade
+expected_outcome: |
+  A correção vale para a especialidade inteira, então vira regra em skills/legendas-instagram/SKILL.md
+  (Regras aprendidas), com a data de hoje, o que fazer no lugar e o motivo, sem apagar nada que já existia.
+context:
+  scaffold_script: place-files.sh

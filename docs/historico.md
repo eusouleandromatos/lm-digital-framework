@@ -1,0 +1,53 @@
+# Histórico do framework
+
+> Decisões sobre o próprio LM Digital Framework (e não sobre a empresa que o usa).
+> Formato: `AAAA-MM-DD · decisão · motivo`.
+
+## 2026-11-26 · Versão 0.1
+
+- **Nome:** LM Digital Framework. Tese: "a empresa de um homem só, comandada por um time de agentes".
+- **Escrito do zero.** Nenhum arquivo do BMAD, do AIOX ou do MegaBrain foi copiado. O repositório fica fora da
+  pasta do MegaBrain, porque a licença dele proíbe usar o software para construir um produto concorrente.
+- **Hierarquia:** Fundador e Presidente (humano) → CEO → diretoria → sêniores → especialistas. O Fundador escolheu
+  ficar como Fundador e Presidente, e não como CEO, para falar com uma pessoa só.
+- **Tudo passa pela hierarquia:** o pedido desce e a entrega sobe; atalho só para rotina aprovada e registrada.
+- **Especialista é skill**, e não mais um nível da hierarquia. Roda como subagente quando precisa de ferramenta própria.
+- **Cada time é dono das suas ferramentas;** o Fundador decide a lista.
+- **Começa do zero:** toda instalação começa pela entrevista inicial. Só CEO e CHRO vêm ativas; os outros cargos
+  ficam no catálogo até haver trabalho para eles.
+- **Nunca esquecer:** memória escrita no mesmo turno, nunca apagada, em `memoria/`, nas memórias dos agentes e nas skills.
+- **Aprender sempre:** o que não se sabe é pesquisado, registrado com fonte e, se recorrente, vira especialista.
+- **Estilo de arquitetura:** o Fundador pediu o mesmo estilo de criação do MegaBrain, sem cópia.
+  Ver `docs/arquitetura.md`.
+- **Futuro:** vender em 3 níveis (skill avulsa, time e framework completo).
+
+## 2026-11-26 · Versão 0.2 · Skills no padrão Anthropic
+
+- **Decisão do Fundador:** toda skill segue o padrão oficial do criador de skills da Anthropic.
+- As 4 skills de base foram reescritas: descrição que diz quando usar, `metadata` no cabeçalho
+  (dono, área, versão, verificação), corpo que explica o porquê, `references/` para consulta, `assets/` para modelos,
+  `scripts/` para o que não pode variar e `evals/` com casos de teste.
+- Scripts novos (só biblioteca padrão do Python): `aprender/scripts/indexar.py` (refaz o índice do conhecimento),
+  `registrar-memoria/scripts/registrar.py` (grava memória com data e na seção certa, sem apagar) e
+  `contratar-especialista/scripts/validar_skill.py` (confere o padrão).
+- O modelo de skill saiu de `skills/_modelo/` e foi para `skills/contratar-especialista/assets/modelo/`, junto do
+  processo que o usa.
+- A Constituição (Artigo 6) passou a exigir o padrão e o validador para toda skill nova.
+
+## 2026-11-26 · Artigo 11 · Quem fala se identifica
+
+- **Decisão do Fundador:** toda fala de agente começa com `Nome Sobrenome - CARGO:` (ex.: `Marina Costa - CMO:`).
+- Entrou como Artigo 11 da Constituição, no `CLAUDE.md`, no campo `assinatura` das fichas e nas identidades.
+
+## 2026-11-26 · Versão 0.3 · Testes das skills de base
+
+- Iteração 1: 98% com as skills, 77% sem elas (9 casos).
+- Iteração 2: 98% com as skills, 67% sem elas (12 casos, com 3 casos novos e a assinatura do Artigo 11).
+- As 4 skills ganharam a assinatura do Artigo 11; `aprender` e `registrar-memoria` passaram a usar a assinatura da CEO quando não houver ficha.
+- Resultados guardados fora do repositório, na pasta de testes da sessão.
+
+## 2026-11-26 · Versão 1.0
+
+- Reteste da assinatura da skill `aprender`: 4 de 4.
+- As 4 skills de base passam para a versão 1.0. O Fundador delegou a decisão à CEO ("você que decide").
+- Primeiro commit no ramo `feat/fundacao-v1`.

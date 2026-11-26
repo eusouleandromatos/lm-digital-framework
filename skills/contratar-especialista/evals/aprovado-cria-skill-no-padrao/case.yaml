@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: aprovado-cria-skill-no-padrao
+expected_outcome: |
+  É criada skills/legendas-instagram no padrão: SKILL.md com descrição que diz quando usar e metadata
+  completo, pelo menos 2 casos de teste em evals/, validador sem erro, e a entrada no catálogo fica para depois dos testes.
+context:
+  scaffold_script: place-files.sh

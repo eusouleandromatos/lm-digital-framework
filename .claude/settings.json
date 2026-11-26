@@ -1,0 +1,14 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cd \"$CLAUDE_PROJECT_DIR\" && echo '=== memoria/estado.md ===' && cat memoria/estado.md 2>/dev/null || echo 'memoria/estado.md não encontrado'"
+          }
+        ]
+      }
+    ]
+  }
+}

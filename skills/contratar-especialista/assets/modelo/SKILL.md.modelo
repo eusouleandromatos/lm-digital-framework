@@ -1,0 +1,50 @@
+---
+name: nome-da-skill
+description: O que esta especialidade faz, em uma frase concreta. Use sempre que [situações e frases que o Fundador diria], e também quando [casos em que o pedido não cita a especialidade, mas precisa dela].
+metadata:
+  dono: "[sênior ou diretor]"
+  area: "[área]"
+  versao: "0.1"
+  verificado_em: "AAAA-MM-DD"
+  ferramentas: "[o que usa da carteira do time]"
+---
+
+# [Nome da especialidade]
+
+[2 a 3 linhas: para que serve, que problema evita e por que isso importa para a empresa.]
+
+## Antes de começar
+
+[O que ler ou ter em mãos, e por quê. Aponte para `empresa/` e `conhecimento/`; nunca copie dados da empresa aqui.]
+
+## Passo a passo
+
+1. **[Ação no imperativo].** [Por que este passo existe.]
+2. **[Ação].** [Por quê.] Para os detalhes, leia `references/[arquivo].md`.
+3. **[Ação].** Use `assets/[modelo]` ou rode `python3 skills/[nome]/scripts/[script].py`.
+
+## Formato da entrega
+
+```
+[o modelo exato da entrega]
+```
+
+## Exemplo
+
+**Pedido:** "[como o Fundador pediria]"
+
+1. [o que a skill faz]
+2. [ ]
+
+**Entrega:** [como ficou]
+
+## Checklist antes de entregar
+
+- Nenhum fato sem fonte (Constituição, Artigo 4).
+- [critério de qualidade desta especialidade]
+
+## Regras aprendidas
+<!-- Escritas pela skill registrar-memoria. AAAA-MM-DD · o que aconteceu · a regra que fica -->
+
+## Fontes
+<!-- [título](link) · nível 1, 2 ou 3 · acessado em AAAA-MM-DD -->

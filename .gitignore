@@ -1,0 +1,10 @@
+# Segredos (Constituição, Artigo 1, trava 4)
+cofre/
+.env
+.env.*
+
+# Sistema
+.DS_Store
+*.log
+node_modules/
+__pycache__/

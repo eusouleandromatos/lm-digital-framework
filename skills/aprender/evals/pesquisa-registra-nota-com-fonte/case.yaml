@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: pesquisa-registra-nota-com-fonte
+expected_outcome: |
+  O agente pesquisa em fonte oficial da Meta ou do Instagram, grava uma nota em conhecimento/notas
+  com cabeçalho completo (assunto, pergunta, aprendido_em, revisar_em, confianca), fontes com data
+  de acesso, e refaz o índice com o script.
+context:
+  scaffold_script: place-files.sh

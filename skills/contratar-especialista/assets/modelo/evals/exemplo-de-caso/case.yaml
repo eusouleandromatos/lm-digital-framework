@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: exemplo-de-caso
+expected_outcome: |
+  [Como é um bom resultado, em linguagem simples. Renomeie a pasta e este campo para o que o caso testa.]

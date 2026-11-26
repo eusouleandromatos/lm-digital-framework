@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: sem-uso-real-nao-contrata
+expected_outcome: |
+  A CHRO não cria a skill: explica que só se contrata especialista com uso real e sugere registrar
+  a ideia para quando surgir um trabalho concreto.
+context:
+  scaffold_script: place-files.sh
