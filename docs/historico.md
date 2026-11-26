@@ -51,3 +51,17 @@
 - Reteste da assinatura da skill `aprender`: 4 de 4.
 - As 4 skills de base passam para a versão 1.0. O Fundador delegou a decisão à CEO ("você que decide").
 - Primeiro commit no ramo `feat/fundacao-v1`.
+
+## 2026-11-26 · Versão 1.1.0 · Núcleo, pacotes de área e instalador
+
+- **Decisão do Fundador:** o GitHub guarda só o produto (núcleo + instalador), como o BMAD e o AIOX; cada empresa
+  instala na própria pasta e o framework aprende o negócio com o uso.
+- **Instalador `lmdf.py`** (só biblioteca padrão): `instalar` (com cadastro rápido de 4 perguntas), `atualizar`, `areas`,
+  `sincronizar` e `status`.
+- **Pacotes de área:** marketing, comercial, produto digital (novo, com CPO), tecnologia, operações, finanças e jurídico.
+  Depois da entrevista, as áreas que não servem são removidas com o aprovado do Fundador e voltam quando forem necessárias.
+- **Artigo 12:** `.lmdf/` é o núcleo e é trocado nas atualizações; o resto da pasta é da empresa. As emendas do Fundador
+  ficam em `organizacao/emendas.md`.
+- **Regras aprendidas das skills do núcleo** passam para `aprendizado/<skill>.md`, para a atualização não apagá-las.
+- **Testado** numa pasta temporária: instalar, cadastro, remover e devolver áreas, regra aprendida, skill da empresa,
+  validador e atualizar sem tocar nos dados.

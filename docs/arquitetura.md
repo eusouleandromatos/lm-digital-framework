@@ -1,41 +1,61 @@
 # Arquitetura
 
-> Como o LM Digital Framework é montado e por quê.
+> Como o LM Digital Framework é montado e por quê. Versão 1.1.0.
+
+## Produto e instalação
+
+| Onde | O que fica | Quem muda |
+|---|---|---|
+| **Repositório** (GitHub) | `lmdf.py`, `nucleo/`, `areas/`, `docs/` | Só a LM Digital Makers |
+| **Instalação** · `.lmdf/` | Cópia do núcleo e das áreas que a empresa manteve | A atualização troca a pasta inteira |
+| **Instalação** · resto da pasta | `empresa/`, `memoria/`, `conhecimento/`, `aprendizado/`, `agentes/`, `organizacao/`, `skills/` | A empresa. A atualização nunca mexe |
+
+```
+~/minha-empresa/
+├── .lmdf/                 núcleo instalado (CONSTITUICAO.md, skills/, areas/, lmdf.py, versao, origem)
+├── .claude/               settings.json (hook de início de sessão) e skills/ (atalhos)
+├── .agents/skills/        atalhos para o Codex e outras ferramentas
+├── CLAUDE.md · AGENTS.md  porta de entrada
+├── empresa/               cadastro do instalador + 5 camadas da entrevista
+├── organizacao/           organograma, alçadas, matriz, carteira, rituais, emendas, catálogos
+├── agentes/               CEO, CHRO e os cargos ativados
+├── skills/                especialistas que a empresa criou
+├── aprendizado/           regras aprendidas com as skills do núcleo
+├── conhecimento/          o que o time pesquisou, com fonte
+└── memoria/               estado, decisões e diário
+```
+
+## Ciclo de vida
+
+```
+instalar (cadastro rápido de 4 perguntas)
+   ↓
+/entrevista-inicial (a CEO conhece o negócio)
+   ↓
+escolher áreas → remover as que não servem (com o aprovado do Fundador)
+   ↓
+ativar os primeiros cargos → trabalhar → aprender (skills novas, regras, conhecimento)
+   ↓
+atualizar o núcleo quando sair versão nova (os dados ficam intactos)
+```
 
 ## Os cinco pilares
 
 | Pilar | O que é | Onde mora |
 |---|---|---|
-| **Leis** | Uma Constituição curta que vence qualquer outro arquivo | `CONSTITUICAO.md` |
-| **Empresa em camadas** | A empresa descrita em 5 camadas, da identidade à operação, cada uma com prazo de revisão. A camada mais estável vence a mais volátil | `empresa/` |
-| **Agentes em quatro arquivos** | Cada agente tem ficha (o que faz), identidade (como é), memória (o que aprendeu) e conhecimento (o que lê), ativados sempre na mesma ordem | `agentes/<cargo>/` |
-| **Conhecimento com fonte** | Tudo o que é aprendido vira uma nota com fonte, data, confiança e prazo de revisão, listada num índice | `conhecimento/` |
-| **Memória escrita** | Estado atual, decisões e diário, escritos no mesmo turno e nunca apagados | `memoria/` |
-
-## Como as peças conversam
-
-```
-Fundador ──pede──▶ CEO ──lê──▶ memoria/estado.md + empresa/
-                    │
-                    ├──distribui──▶ diretor ──usa──▶ skills/ (especialistas)
-                    │                          └──consulta──▶ conhecimento/
-                    │
-                    ├──não sabe──▶ skill aprender ──escreve──▶ conhecimento/notas/
-                    └──decidiu ou foi corrigida──▶ skill registrar-memoria ──escreve──▶ memoria/ + agentes/*/memoria.md
-```
+| **Leis** | Uma Constituição curta que vence qualquer outro arquivo, com as emendas da empresa por cima | `.lmdf/CONSTITUICAO.md` + `organizacao/emendas.md` |
+| **Empresa em camadas** | A empresa descrita em 5 camadas, da identidade à operação, cada uma com prazo de revisão | `empresa/` |
+| **Agentes em quatro arquivos** | Ficha, identidade, memória e conhecimento, ativados sempre na mesma ordem | `agentes/<cargo>/` |
+| **Conhecimento com fonte** | Notas com fonte, data, confiança e prazo de revisão, listadas num índice | `conhecimento/` |
+| **Memória escrita** | Estado, decisões, diário e regras aprendidas, escritos no mesmo turno e nunca apagados | `memoria/` + `aprendizado/` |
 
 ## Decisões técnicas
 
 | Decisão | Por quê | Alternativa descartada |
 |---|---|---|
-| Tudo em Markdown e YAML | O Fundador lê e corrige qualquer arquivo sem programar; funciona no Claude Code, no Codex e no Antigravity | Banco de dados (ninguém lê sem ferramenta) |
-| Skills na pasta `skills/`, com atalhos em `.claude/skills` e `.agents/skills` | Um lugar só para editar, lido por várias ferramentas | Uma cópia por ferramenta (divergem com o tempo) |
-| Hook de início de sessão mostra `memoria/estado.md` | A CEO sempre começa sabendo onde parou, mesmo que alguém esqueça de pedir | Confiar que o agente vai lembrar de ler |
-| Só CEO e CHRO ativas na instalação | Começa do zero; cada cargo entra quando houver trabalho real | Ativar os 27 cargos de uma vez (custo e confusão) |
-
-## Próximas etapas previstas
-
-1. Entrevista inicial da LM Digital Makers e primeira diretoria.
-2. Diretores como subagentes do Claude Code, cada um com a lista fechada das ferramentas da carteira.
-3. Placar por cargo.
-4. Busca no conhecimento quando as notas passarem de algumas dezenas.
+| Separar núcleo (`.lmdf/`) e dados | A atualização não pode apagar o que a empresa aprendeu | Tudo misturado (a primeira atualização apagaria o aprendizado) |
+| Regras aprendidas das skills do núcleo em `aprendizado/` | A skill é trocada na atualização; a regra é da empresa | Regras dentro da `SKILL.md` do núcleo |
+| Pacotes de área removíveis | Skill instalada ocupa a atenção da IA em toda sessão; o que não serve atrapalha | Instalar todas as áreas e deixá-las paradas |
+| Cadastro rápido no instalador, entrevista na IA | Dados simples no terminal; o que exige inteligência (resumir, pesquisar, propor) fica com a CEO | Entrevista inteira no terminal |
+| Instalador em Python, só biblioteca padrão | Funciona sem instalar nada além do Python | `npx` (fica para quando houver distribuição paga) |
+| Tudo em Markdown e YAML | O Fundador lê e corrige sem programar | Banco de dados |

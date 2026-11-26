@@ -2,41 +2,54 @@
 
 > A empresa de um homem só, comandada por um time de agentes.
 
-O LM Digital Framework transforma o Claude Code (ou o Codex, ou o Antigravity) numa empresa com hierarquia:
-um **Fundador e Presidente** humano, uma **CEO** de IA, uma diretoria que cresce conforme a necessidade
-e especialistas que aprendem e não esquecem.
+Instale numa pasta e o Claude Code (ou o Codex) vira uma empresa com hierarquia: um **Fundador e Presidente** humano,
+uma **CEO** de IA, uma diretoria que se forma conforme o seu negócio e especialistas que aprendem e não esquecem.
+Serve para qualquer área: contador, clínica, loja física, infoprodutor, agência, prestador de serviço.
 
-## Como começar
+## Instalar
 
-1. Abra esta pasta no Claude Code.
-2. Digite `/entrevista-inicial`. A CEO vai entrevistar você para conhecer a empresa.
-3. Com as respostas, ela monta a empresa do zero e propõe os primeiros cargos. Você aprova.
+Precisa de: Python 3 e o Claude Code (ou o Codex).
 
-Nada é presumido sobre a sua empresa. Tudo vem da entrevista ou de uma fonte pesquisada.
+```bash
+gh repo clone eusouleandromatos/lm-digital-framework ~/.lmdf-fonte
+python3 ~/.lmdf-fonte/lmdf.py instalar ~/minha-empresa
+```
 
-## Como a pasta está organizada
+O instalador faz um cadastro rápido com 4 perguntas (nome da empresa, seu nome, idioma e git) e monta a pasta.
+Depois:
+
+```bash
+cd ~/minha-empresa && claude
+```
+
+e digite `/entrevista-inicial`. A CEO entrevista você sobre o negócio, escolhe as áreas que fazem sentido, remove as que
+não servem (com o seu aprovado) e propõe os primeiros cargos. A partir daí o time aprende o negócio com o uso.
+
+## Comandos (dentro da pasta instalada)
+
+| Comando | O que faz |
+|---|---|
+| `python3 .lmdf/lmdf.py status` | Versão, áreas e skills instaladas |
+| `python3 .lmdf/lmdf.py areas` | Áreas instaladas e disponíveis |
+| `python3 .lmdf/lmdf.py areas --manter a,b --confirmar` | Remove as áreas que o negócio não usa |
+| `python3 .lmdf/lmdf.py areas --adicionar NOME` | Traz uma área de volta |
+| `python3 .lmdf/lmdf.py sincronizar` | Liga as skills novas da empresa |
+| `python3 .lmdf/lmdf.py atualizar` | Atualiza o framework sem tocar nos dados da empresa (rode `git pull` em `~/.lmdf-fonte` antes) |
+
+## O que tem neste repositório
 
 ```
 lm-digital-framework/
-├── CONSTITUICAO.md        as leis do framework (valem para todo agente)
-├── CLAUDE.md / AGENTS.md  porta de entrada para Claude Code e Codex
-├── organizacao/           organograma, alçadas, matriz de decisão, ferramentas, rituais e catálogos
-├── agentes/               um agente por pasta: ficha, identidade, memória e conhecimento
-├── skills/                as especialidades, no padrão oficial de skills da Anthropic
-├── empresa/               a sua empresa em 5 camadas, preenchida pela entrevista
-├── conhecimento/          o que o time pesquisou e aprendeu, sempre com fonte
-├── memoria/               estado atual, decisões e diário (é assim que o time nunca esquece)
-└── docs/                  histórico e decisões do próprio framework
+├── lmdf.py        o instalador
+├── VERSAO
+├── nucleo/        Constituição, agentes de base (CEO e CHRO), skills de base e os modelos das pastas da empresa
+├── areas/         pacotes de área: marketing, comercial, produto digital, tecnologia, operações, finanças, jurídico
+└── docs/          arquitetura, histórico e análises
 ```
 
-## Os dois tipos de conteúdo
-
-| Tipo | Pastas | Vai junto se o framework for vendido? |
-|---|---|---|
-| **Framework** | `CONSTITUICAO.md`, `organizacao/` (modelos), `agentes/_modelo`, `skills/` (sem as memórias e regras da empresa), `docs/` | Sim |
-| **Dados da sua empresa** | `empresa/`, `conhecimento/`, `memoria/`, memórias dos agentes | Não, nunca |
+Este repositório é só o produto. Os dados de cada empresa ficam na pasta onde o framework foi instalado e nunca voltam para cá.
 
 ## Origem
 
-Escrito do zero pela LM Digital Makers em 26/11/2026. As ideias gerais (agentes com cargo,
-memória escrita, camadas da empresa) são práticas comuns de mercado. Nenhum arquivo de outro framework foi copiado.
+Escrito do zero pela LM Digital Makers em 2026. As skills seguem o padrão público de skills da Anthropic.
+Nenhum arquivo de outro framework foi copiado.
