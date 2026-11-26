@@ -9,7 +9,11 @@ Comandos:
     python3 .lmdf/lmdf.py areas --manter marketing,financas            mostra o que sairia
     python3 .lmdf/lmdf.py areas --manter marketing,financas --confirmar  remove as outras
     python3 .lmdf/lmdf.py areas --adicionar design                     traz uma área de volta
+    python3 .lmdf/lmdf.py nichos              lista os nichos (pacotes de profissão) instalados e disponíveis
+    python3 .lmdf/lmdf.py nichos --adicionar gestao-condominial        baixa o pacote do nicho
+    python3 .lmdf/lmdf.py nichos --remover gestao-condominial --confirmar
     python3 .lmdf/lmdf.py sincronizar         religa as skills em .claude/skills e .agents/skills
+    python3 lmdf.py verificar-pacotes         (no repositório-fonte) valida os pacotes, lista informação vencida e refaz o índice
     python3 .lmdf/lmdf.py status              versão, áreas e skills
 
 Regra: tudo o que é da empresa (empresa/, memoria/, conhecimento/, aprendizado/, agentes/,
@@ -95,6 +99,35 @@ def areas_instaladas(destino: Path) -> list[str]:
 def areas_disponiveis(origem: Path) -> list[str]:
     return sorted(p.name for p in (origem / "areas").iterdir() if p.is_dir())
 
+def nichos_instalados(destino: Path) -> list[str]:
+    pasta = destino / ".lmdf" / "nichos"
+    return sorted(p.name for p in pasta.iterdir() if p.is_dir() and not p.name.startswith("_")) if pasta.is_dir() else []
+
+
+def nichos_disponiveis(origem: Path) -> list[str]:
+    pasta = origem / "nichos"
+    return sorted(p.name for p in pasta.iterdir() if p.is_dir() and not p.name.startswith("_")) if pasta.is_dir() else []
+
+
+def ler_frontmatter(arquivo: Path) -> dict[str, str]:
+    texto = arquivo.read_text(encoding="utf-8")
+    if not texto.startswith("---"):
+        return {}
+    dados = {}
+    for linha in texto.split("---", 2)[1].splitlines():
+        if ":" in linha and not linha.strip().startswith("#"):
+            chave, valor = linha.split(":", 1)
+            dados[chave.strip()] = valor.split(" #", 1)[0].strip().strip('"').strip("'")
+    return dados
+
+
+def secao(arquivo: Path, titulo: str) -> str:
+    texto = arquivo.read_text(encoding="utf-8")
+    marca = f"## {titulo}\n"
+    if marca not in texto:
+        return ""
+    return texto.split(marca, 1)[1].split("\n## ", 1)[0].strip()
+
 # ---------------------------------------------------------------- partes
 
 def gerar_catalogo(destino: Path) -> None:
@@ -120,6 +153,11 @@ def gerar_catalogo(destino: Path) -> None:
         partes += [texto.strip(), ""]
     if not instaladas:
         partes += ["Nenhuma área instalada. Adicione com `python3 .lmdf/lmdf.py areas --adicionar NOME`.", ""]
+    for nicho in nichos_instalados(destino):
+        arquivo = destino / ".lmdf" / "nichos" / nicho / "NICHO.md"
+        meta = ler_frontmatter(arquivo)
+        partes += [f"## Nicho · {meta.get('nome', nicho)} (versão {meta.get('versao', '?')}, {meta.get('status', '?')})", "",
+                   "### Cargos", "", secao(arquivo, "Cargos"), ""]
     alvo = destino / "organizacao" / "catalogo-de-cargos.md"
     alvo.parent.mkdir(parents=True, exist_ok=True)
     alvo.write_text("\n".join(partes), encoding="utf-8")
@@ -128,7 +166,9 @@ def gerar_catalogo(destino: Path) -> None:
 def sincronizar_skills(destino: Path) -> tuple[int, int]:
     """Liga em .claude/skills e .agents/skills as skills do núcleo e as da empresa. Só mexe em atalhos."""
     fontes = {}
-    for base, prefixo in ((destino / ".lmdf" / "skills", "../../.lmdf/skills"), (destino / "skills", "../../skills")):
+    bases = [(destino / ".lmdf" / "skills", "../../.lmdf/skills"), (destino / "skills", "../../skills")]
+    bases += [(destino / ".lmdf" / "nichos" / n / "skills", f"../../.lmdf/nichos/{n}/skills") for n in nichos_instalados(destino)]
+    for base, prefixo in bases:
         if base.is_dir():
             for p in sorted(base.iterdir()):
                 if (p / "SKILL.md").exists():
@@ -207,6 +247,8 @@ def cmd_instalar(a) -> int:
     trocar(nucleo / "CONSTITUICAO.md", destino / ".lmdf" / "CONSTITUICAO.md")
     trocar(nucleo / "skills", destino / ".lmdf" / "skills")
     trocar(origem / "areas", destino / ".lmdf" / "areas")
+    if (origem / "nichos" / "INDICE.md").exists():
+        trocar(origem / "nichos" / "INDICE.md", destino / ".lmdf" / "nichos" / "INDICE.md")
     trocar(origem / "lmdf.py", destino / ".lmdf" / "lmdf.py")
     trocar(origem / "VERSAO", destino / ".lmdf" / "versao")
     (destino / ".lmdf" / "origem").write_text(str(origem), encoding="utf-8")
@@ -246,6 +288,11 @@ def cmd_atualizar(a) -> int:
     for area in areas_instaladas(destino):  # só as áreas que a empresa manteve
         if (origem / "areas" / area).is_dir():
             trocar(origem / "areas" / area, destino / ".lmdf" / "areas" / area)
+    if (origem / "nichos" / "INDICE.md").exists():
+        trocar(origem / "nichos" / "INDICE.md", destino / ".lmdf" / "nichos" / "INDICE.md")
+    for nicho in nichos_instalados(destino):  # só os nichos que a empresa usa
+        if (origem / "nichos" / nicho).is_dir():
+            trocar(origem / "nichos" / nicho, destino / ".lmdf" / "nichos" / nicho)
     avisos = []
     for nome in ("CLAUDE.md", "AGENTS.md"):
         novo, atual = origem / "nucleo" / "modelos" / nome, destino / nome
@@ -297,6 +344,93 @@ def cmd_areas(a) -> int:
     return 0
 
 
+def cmd_nichos(a) -> int:
+    destino = destino_de(a.pasta)
+    origem = origem_de(destino)
+    instalados = nichos_instalados(destino)
+    if a.adicionar:
+        nome = a.adicionar.strip()
+        if nome not in nichos_disponiveis(origem):
+            return erro(f"nicho '{nome}' não existe ainda. Disponíveis: {', '.join(nichos_disponiveis(origem)) or 'nenhum'}")
+        trocar(origem / "nichos" / nome, destino / ".lmdf" / "nichos" / nome)
+        gerar_catalogo(destino)
+        sincronizar_skills(destino)
+        meta = ler_frontmatter(destino / ".lmdf" / "nichos" / nome / "NICHO.md")
+        print(f"Nicho '{meta.get('nome', nome)}' adicionado (versão {meta.get('versao', '?')}, {meta.get('status', '?')}).")
+        print("Catálogo de cargos refeito e skills do nicho ligadas.")
+        return 0
+    if a.remover:
+        nome = a.remover.strip()
+        if nome not in instalados:
+            return erro(f"nicho '{nome}' não está instalado")
+        if not a.confirmar:
+            print(f"Sairia o nicho '{nome}' (nada foi removido). Rode de novo com --confirmar depois do aprovado do Fundador.")
+            return 0
+        shutil.rmtree(destino / ".lmdf" / "nichos" / nome)
+        gerar_catalogo(destino)
+        sincronizar_skills(destino)
+        print(f"Nicho '{nome}' removido. Ele volta com --adicionar {nome}.")
+        return 0
+    print("Instalados: " + (", ".join(instalados) or "nenhum"))
+    fora = [n for n in nichos_disponiveis(origem) if n not in instalados]
+    print("Disponíveis: " + (", ".join(fora) or "nenhum"))
+    print("Índice com os sinais de cada nicho: .lmdf/nichos/INDICE.md")
+    return 0
+
+
+def cmd_verificar_pacotes(a) -> int:
+    """Uso do mantenedor, no repositório-fonte: valida os nichos, lista informação vencida e refaz nichos/INDICE.md."""
+    from datetime import date
+    if not (AQUI / "nucleo").is_dir():
+        return erro("rode este comando no repositório-fonte do framework")
+    hoje, problemas, vencidas, linhas = date.today().isoformat(), [], [], []
+    obrigatorias = ("Sinais na entrevista", "Operação principal", "Cargos", "Perguntas extras na entrevista",
+                    "Regras da profissão", "Especialistas (skills)", "O que este pacote não cobre")
+    for nicho in nichos_disponiveis(AQUI):
+        arquivo = AQUI / "nichos" / nicho / "NICHO.md"
+        if not arquivo.exists():
+            problemas.append(f"{nicho}: falta NICHO.md"); continue
+        meta = ler_frontmatter(arquivo)
+        for campo in ("nome", "slug", "versao", "status", "atualizado_em"):
+            if not meta.get(campo):
+                problemas.append(f"{nicho}: falta '{campo}' no cabeçalho")
+        if meta.get("slug") and meta["slug"] != nicho:
+            problemas.append(f"{nicho}: slug '{meta['slug']}' diferente do nome da pasta")
+        for titulo in obrigatorias:
+            if not secao(arquivo, titulo):
+                problemas.append(f"{nicho}: seção '{titulo}' vazia ou ausente")
+        if not (AQUI / "nichos" / nicho / "CHANGELOG.md").exists():
+            problemas.append(f"{nicho}: falta CHANGELOG.md")
+        pendentes = secao(arquivo, "Regras da profissão").count("a pesquisar com fonte")
+        linhas.append(f"| `{nicho}` | {meta.get('nome', nicho)} | {secao(arquivo, 'Sinais na entrevista')} | "
+                      f"{meta.get('status', '?')} | {meta.get('versao', '?')} | {pendentes} |")
+    for nota in list((AQUI / "nichos").glob("*/conhecimento/*.md")) + list((AQUI / "areas").glob("*/conhecimento/*.md")):
+        revisar = ler_frontmatter(nota).get("revisar_em", "")
+        if revisar and revisar < hoje:
+            vencidas.append(f"{nota.relative_to(AQUI)} (revisar em {revisar})")
+    validador = AQUI / "nucleo" / "skills" / "contratar-especialista" / "scripts" / "validar_skill.py"
+    import subprocess
+    for skill in sorted((AQUI / "nichos").glob("*/skills/*/SKILL.md")):
+        r = subprocess.run([sys.executable, str(validador), str(skill.parent)], capture_output=True, text=True)
+        if r.returncode != 0:
+            problemas.append(f"skill {skill.parent.relative_to(AQUI)} não passou no validador")
+    (AQUI / "nichos" / "INDICE.md").write_text("\n".join([
+        "# Índice de nichos",
+        "",
+        "> Gerado por `lmdf.py verificar-pacotes`. A entrevista inicial compara as respostas com os sinais de cada nicho",
+        "> e propõe baixar o pacote: `python3 .lmdf/lmdf.py nichos --adicionar SLUG`.",
+        "",
+        "| Slug | Nicho | Sinais na entrevista | Status | Versão | Regras a pesquisar |",
+        "|---|---|---|---|---|---|",
+        *linhas, ""]), encoding="utf-8")
+    print(f"Nichos: {len(linhas)} · índice refeito em nichos/INDICE.md")
+    print(f"Problemas: {len(problemas)}")
+    for x in problemas: print(f"  - {x}")
+    print(f"Informação vencida: {len(vencidas)}")
+    for x in vencidas: print(f"  - {x}")
+    return 1 if problemas else 0
+
+
 def cmd_sincronizar(a) -> int:
     destino = destino_de(a.pasta)
     criados, removidos = sincronizar_skills(destino)
@@ -311,6 +445,7 @@ def cmd_status(a) -> int:
     print(f"Instalação: {destino}")
     print(f"Versão do núcleo: {versao(destino / '.lmdf')}")
     print(f"Áreas: {', '.join(areas_instaladas(destino)) or 'nenhuma'}")
+    print(f"Nichos: {', '.join(nichos_instalados(destino)) or 'nenhum'}")
     print(f"Skills do núcleo: {', '.join(nucleo)}")
     print(f"Skills da empresa: {', '.join(empresa) or 'nenhuma ainda'}")
     print(f"Entrevista feita: {'sim' if (destino / 'empresa' / '0-identidade.md').exists() else 'não'}")
@@ -322,13 +457,17 @@ def main() -> int:
     sub = p.add_subparsers(dest="comando", required=True)
     s = sub.add_parser("instalar", help="instala numa pasta nova"); s.add_argument("destino")
     s.add_argument("--sim", action="store_true", help="aceita todas as respostas padrão do cadastro rápido")
+    s = sub.add_parser("nichos"); s.add_argument("--pasta"); s.add_argument("--adicionar"); s.add_argument("--remover")
+    s.add_argument("--confirmar", action="store_true")
+    sub.add_parser("verificar-pacotes", help="(mantenedor) valida os pacotes e refaz o índice de nichos")
     for nome in ("atualizar", "sincronizar", "status"):
         s = sub.add_parser(nome); s.add_argument("--pasta")
     s = sub.add_parser("areas"); s.add_argument("--pasta"); s.add_argument("--manter"); s.add_argument("--adicionar")
     s.add_argument("--confirmar", action="store_true", help="remove de fato (só depois do aprovado do Fundador)")
     a = p.parse_args()
     return {"instalar": cmd_instalar, "atualizar": cmd_atualizar, "areas": cmd_areas,
-            "sincronizar": cmd_sincronizar, "status": cmd_status}[a.comando](a)
+            "sincronizar": cmd_sincronizar, "status": cmd_status,
+            "nichos": cmd_nichos, "verificar-pacotes": cmd_verificar_pacotes}[a.comando](a)
 
 
 if __name__ == "__main__":

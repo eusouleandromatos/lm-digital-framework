@@ -38,8 +38,16 @@ não servem (com o seu aprovado) e propõe os primeiros cargos. A partir daí o 
 | `python3 .lmdf/lmdf.py areas` | Áreas instaladas e disponíveis |
 | `python3 .lmdf/lmdf.py areas --manter a,b --confirmar` | Remove as áreas que o negócio não usa |
 | `python3 .lmdf/lmdf.py areas --adicionar NOME` | Traz uma área de volta |
+| `python3 .lmdf/lmdf.py nichos` | Nichos instalados e disponíveis |
+| `python3 .lmdf/lmdf.py nichos --adicionar SLUG` | Baixa o pacote de um nicho (ex.: `gestao-condominial`) |
 | `python3 .lmdf/lmdf.py sincronizar` | Liga as skills novas da empresa |
 | `python3 .lmdf/lmdf.py atualizar` | Atualiza o framework sem tocar nos dados da empresa (rode `git pull` em `~/.lmdf-fonte` antes) |
+
+## Para o mantenedor: criar e atualizar nichos
+
+No repositório-fonte, use a skill `criar-pacote` e confira com `python3 lmdf.py verificar-pacotes`: ele valida os
+pacotes, lista as informações vencidas e refaz `nichos/INDICE.md`. Depois de publicar no GitHub, as instalações
+recebem a versão nova com `atualizar`.
 
 ## O que tem neste repositório
 
@@ -49,6 +57,8 @@ lm-digital-framework/
 ├── VERSAO
 ├── nucleo/        Constituição, agentes de base (CEO e CHRO), skills de base e os modelos das pastas da empresa
 ├── areas/         pacotes de área: marketing, comercial, produto digital, tecnologia, operações, finanças, jurídico
+├── nichos/        pacotes de profissão (gestão condominial, advocacia trabalhista…), atualizados sempre
+├── ferramentas/   o que o mantenedor usa para criar e manter pacotes (skill criar-pacote)
 └── docs/          arquitetura, histórico e análises
 ```
 

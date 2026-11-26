@@ -27,7 +27,7 @@ cada trecho começa com a identificação dele, por exemplo `Marina Costa - CMO:
 
 - `.lmdf/` é o núcleo do framework: não edite nada lá dentro, porque a atualização troca a pasta inteira.
 - O que o time aprende vai para as pastas da empresa. Regra aprendida de uma skill do núcleo vai para `aprendizado/`.
-- Comandos do instalador: `python3 .lmdf/lmdf.py status`, `areas`, `sincronizar` e `atualizar`.
+- Comandos do instalador: `python3 .lmdf/lmdf.py status`, `areas`, `nichos`, `sincronizar` e `atualizar`.
 
 ## Ao fim de cada etapa
 
@@ -43,6 +43,7 @@ Atualize `memoria/estado.md` e o diário do dia em `memoria/diario/`. Liste para
 | Ferramentas de cada time | `organizacao/carteira-de-ferramentas.md` |
 | Cargos que podem ser ativados | `organizacao/catalogo-de-cargos.md` (gerado a partir das áreas instaladas) |
 | Áreas instaladas | `.lmdf/areas/` (`python3 .lmdf/lmdf.py areas`) |
+| Nichos (pacotes de profissão) | `.lmdf/nichos/INDICE.md` e `.lmdf/nichos/<slug>/` |
 | Emendas do Fundador | `organizacao/emendas.md` |
 | Especialistas existentes | `organizacao/catalogo-de-skills.md` |
 | A empresa | `empresa/` (cadastro do instalador + 5 camadas) |

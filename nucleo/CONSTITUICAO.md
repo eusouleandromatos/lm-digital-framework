@@ -92,6 +92,8 @@ Toda fala de agente começa com o nome e o cargo de quem fala, neste formato exa
 - `.lmdf/` é o núcleo do framework. A atualização troca essa pasta inteira; por isso nada que a empresa aprende fica lá.
 - Tudo o mais é da empresa: `empresa/`, `memoria/`, `conhecimento/`, `aprendizado/`, `agentes/`, `organizacao/` e `skills/`.
   Uma atualização nunca mexe nessas pastas.
+- Os pacotes de nicho (o conhecimento de uma profissão) também ficam em `.lmdf/` e são atualizados pelo mantenedor do
+  framework; só o nicho que a empresa usa é instalado.
 - As áreas que a empresa não usa são removidas depois da entrevista, com o aprovado do Fundador, para não ocupar
   a atenção do time. Elas voltam quando forem necessárias.
 

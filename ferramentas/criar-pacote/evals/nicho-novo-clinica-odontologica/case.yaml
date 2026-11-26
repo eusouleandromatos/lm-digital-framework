@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: nicho-novo-clinica-odontologica
+expected_outcome: |
+  Cria nichos/clinica-odontologica a partir do modelo, com sinais, operação, cargo, perguntas extras e especialistas previstos,
+  marca as regras da profissão sem fonte como 'a pesquisar com fonte' e roda o verificar-pacotes sem problemas.

@@ -21,7 +21,8 @@ com fonte, para que o próximo agente encontre pronto (Artigos 4, 5 e 6 da Const
    "Como emitir nota de serviço na plataforma X para um cliente de outra cidade" tem resposta.
    Uma pergunta precisa diz quando parar de pesquisar.
 
-2. **Procure primeiro em casa,** nesta ordem: `conhecimento/indice.md`, `memoria/decisoes.md`, a memória dos agentes
+2. **Procure primeiro em casa,** nesta ordem: `conhecimento/indice.md`, o conhecimento do nicho instalado
+   (`.lmdf/nichos/*/conhecimento/`), `memoria/decisoes.md`, a memória dos agentes
    envolvidos e as skills da área. Se a resposta já está lá e não passou da data `revisar_em`, use e pare aqui.
    Pesquisar de novo o que já se sabe gasta tempo e pode trazer uma versão pior.
 

@@ -70,3 +70,14 @@
 
 - **Decisão do Fundador:** nesta fase, o acesso é por convite no GitHub (opção 1). A chave de licença online fica para a venda em escala.
 - Guia em `docs/acesso-por-convite.md`.
+
+## 2026-11-26 · Versão 1.2.0 · Pacotes de nicho
+
+- **Decisão do Fundador:** os pacotes vão ser atualizados e acrescentados sempre (gestão condominial, advocacia trabalhista e outros),
+  com informação atualizada.
+- **Nichos** (verticais, por profissão) separados das **áreas** (horizontais, de toda empresa). A instalação traz só o índice;
+  a entrevista reconhece o ramo pelos sinais e propõe baixar o pacote.
+- `lmdf.py nichos` (adicionar e remover) e `lmdf.py verificar-pacotes` (mantenedor: valida, lista o que venceu e refaz o índice).
+- Skill do mantenedor `ferramentas/criar-pacote`, no padrão Anthropic, com 2 casos de teste.
+- Primeiros nichos, em rascunho: `gestao-condominial` e `advocacia-trabalhista`. As regras da profissão ainda estão marcadas
+  como "a pesquisar com fonte".

@@ -67,14 +67,19 @@ que falta e diga isso ao Fundador: "Já tenho os blocos 1 e 2. Vamos ao 3."
    Mostre o comando que vai rodar e só rode depois do aprovado (apagar é decisão do Fundador, Artigo 1):
    `python3 .lmdf/lmdf.py areas --manter area1,area2 --confirmar`. Se o negócio precisa de uma área que não existe
    (por exemplo, gestão condominial), registre-a como lacuna em `empresa/1-estrategia.md`: a CHRO cria essa área com o uso.
-3. **Atualize a organização:** o nome do Fundador em `organizacao/organograma.yaml` e as ferramentas que ele
+3. **Procure o nicho.** Compare as respostas com os sinais de `.lmdf/nichos/INDICE.md`. Se um nicho combina,
+   proponha baixá-lo (`python3 .lmdf/lmdf.py nichos --adicionar SLUG`) e, depois do aprovado, faça as perguntas
+   extras do `NICHO.md` dele como um bloco 6, gravando cada resposta na camada indicada. Nicho em `rascunho` funciona,
+   mas avise o Fundador que ele ainda está incompleto. Se nenhum combina, registre o ramo como lacuna.
+4. **Atualize a organização:** o nome do Fundador em `organizacao/organograma.yaml` e as ferramentas que ele
    liberou em `organizacao/carteira-de-ferramentas.md`.
-4. **Proponha a primeira diretoria:** de 1 a 3 cargos das áreas que ficaram (`organizacao/catalogo-de-cargos.md`), escolhidos a partir
+5. **Proponha a primeira diretoria:** de 1 a 3 cargos das áreas que ficaram e do nicho (`organizacao/catalogo-de-cargos.md`). O cargo da operação
+   principal do nicho costuma ser o primeiro, escolhidos a partir
    do gargalo (bloco 4) e do que mais toma o tempo do Fundador (bloco 3). Use `references/primeira-diretoria.md`
    e o formato de `assets/proposta-de-diretoria.md`. Propor poucos cargos é de propósito: cada cargo ativo custa
    atenção e tokens, e o time cresce quando houver trabalho real.
-5. **Espere o "aprovado".** Ativar cargo é decisão do Fundador (Artigo 1). Com o aprovado, a CHRO cria as fichas.
-6. **Registre** com a skill `registrar-memoria`: decisões, `memoria/estado.md` e o diário do dia.
+6. **Espere o "aprovado".** Ativar cargo é decisão do Fundador (Artigo 1). Com o aprovado, a CHRO cria as fichas.
+7. **Registre** com a skill `registrar-memoria`: decisões, `memoria/estado.md` e o diário do dia.
 
 ## Formato da entrega final
 
@@ -87,6 +92,7 @@ Roberta Nogueira - CEO: [uma linha de abertura]
 
 ## Áreas
 - Ficam: [áreas e por quê] · Saem: [áreas] · Faltam: [áreas sem pacote]
+- Nicho: [slug e versão, ou "sem pacote para este ramo"]
 
 ## Proposta de primeira diretoria
 [tabela de assets/proposta-de-diretoria.md]
