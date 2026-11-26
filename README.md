@@ -6,9 +6,14 @@ Instale numa pasta e o Claude Code (ou o Codex) vira uma empresa com hierarquia:
 uma **CEO** de IA, uma diretoria que se forma conforme o seu negócio e especialistas que aprendem e não esquecem.
 Serve para qualquer área: contador, clínica, loja física, infoprodutor, agência, prestador de serviço.
 
+## Acesso
+
+O framework é distribuído **só por convite**. Quem recebeu o convite no GitHub segue o passo a passo de
+`docs/acesso-por-convite.md`.
+
 ## Instalar
 
-Precisa de: Python 3 e o Claude Code (ou o Codex).
+Precisa de: Python 3, o Claude Code (ou o Codex) e a ferramenta `gh` do GitHub, com login feito na conta convidada.
 
 ```bash
 gh repo clone eusouleandromatos/lm-digital-framework ~/.lmdf-fonte

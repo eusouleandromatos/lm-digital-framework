@@ -65,3 +65,8 @@
 - **Regras aprendidas das skills do núcleo** passam para `aprendizado/<skill>.md`, para a atualização não apagá-las.
 - **Testado** numa pasta temporária: instalar, cadastro, remover e devolver áreas, regra aprendida, skill da empresa,
   validador e atualizar sem tocar nos dados.
+
+## 2026-11-26 · Acesso por convite
+
+- **Decisão do Fundador:** nesta fase, o acesso é por convite no GitHub (opção 1). A chave de licença online fica para a venda em escala.
+- Guia em `docs/acesso-por-convite.md`.
