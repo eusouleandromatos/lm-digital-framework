@@ -23,6 +23,9 @@ Só usa a biblioteca padrão do Python.
 from __future__ import annotations
 
 import argparse
+import datetime as dt
+import json
+import subprocess
 import shutil
 import sys
 from pathlib import Path
@@ -324,19 +327,181 @@ def migrar_portas(origem: Path, destino: Path) -> list[str]:
 
 
 LINHAS_ANTIGAS = {
-    "agentes/ceo/ficha.md": "- Enquanto um diretor não está ativo, responde pela alçada dele.",
-    "organizacao/alcadas.md": "- Enquanto um diretor não estiver ativo, a CEO responde pela alçada dele e sobe ao Fundador o que for de dono.",
+    "agentes/ceo/ficha.md": (
+        "- Enquanto um diretor não está ativo, responde pela alçada dele.",
+        "- Enquanto um diretor não está ativo, decide no lugar dele. Decide, mas não executa: o trabalho do cargo vago espera\n"
+        "  o cargo ser ativado (Artigo 13).",
+    ),
+    "organizacao/alcadas.md": (
+        "- Enquanto um diretor não estiver ativo, a CEO responde pela alçada dele e sobe ao Fundador o que for de dono.",
+        "- Enquanto um diretor não estiver ativo, a CEO decide no lugar dele e sobe ao Fundador o que for de dono. Ela responde\n"
+        "  pela decisão, nunca pela execução: o trabalho de um cargo vago espera o cargo ser ativado (Constituição, Artigo 13).\n"
+        "- Quem tem alçada 2 ou 3 comanda e revisa; quem executa é o nível 1. Ninguém executa a entrega de outro cargo.",
+    ),
 }
 
 
-def avisos_de_migracao(destino: Path) -> list[str]:
+def avisos_de_migracao(destino: Path, aplicar: bool = False) -> list[str]:
+    """Linhas escritas por versões antigas do framework que contradizem a Constituição atual.
+    Com aplicar=True (o Fundador pediu --aplicar-ajustes), troca só a linha exata pelo texto novo."""
     avisos = []
-    for caminho, linha in LINHAS_ANTIGAS.items():
+    for caminho, (antiga, nova) in LINHAS_ANTIGAS.items():
         arq = destino / caminho
-        if arq.exists() and linha in arq.read_text(encoding="utf-8"):
-            avisos.append(f"{caminho} ainda tem a linha antiga \"{linha[2:60]}…\", que contradiz o Artigo 13. "
-                          "Peça à CHRO para trocá-la pelo texto do modelo novo (.lmdf/agentes-modelo/).")
+        if not arq.exists() or antiga not in arq.read_text(encoding="utf-8"):
+            continue
+        if aplicar:
+            arq.write_text(arq.read_text(encoding="utf-8").replace(antiga, nova, 1), encoding="utf-8")
+            print(f"- Ajuste aplicado: {caminho} (linha antiga trocada pelo texto do Artigo 13)")
+        else:
+            avisos.append(f"{caminho} ainda tem a linha antiga \"{antiga[2:60]}…\", que contradiz o Artigo 13. "
+                          "Para trocar só essa linha: python3 .lmdf/lmdf.py atualizar --aplicar-ajustes")
     return avisos
+
+
+# ---------------------------------------------------------------- catálogo de skills do núcleo
+
+INICIO_SKILLS, FIM_SKILLS = "<!-- skills-do-nucleo:inicio -->", "<!-- skills-do-nucleo:fim -->"
+
+
+def gerar_catalogo_de_skills(destino: Path) -> bool:
+    """Refaz só o trecho entre as marcas de organizacao/catalogo-de-skills.md, a partir do núcleo instalado.
+    O resto do catálogo é da empresa e não é tocado. Devolve False se o arquivo não tem as marcas."""
+    alvo = destino / "organizacao" / "catalogo-de-skills.md"
+    if not alvo.exists():
+        return False
+    texto = alvo.read_text(encoding="utf-8")
+    if INICIO_SKILLS not in texto or FIM_SKILLS not in texto:
+        return False
+    linhas = [INICIO_SKILLS,
+              "<!-- Gerado por .lmdf/lmdf.py a cada atualização. Não edite este trecho à mão. -->",
+              "| Skill | O que faz | Dono | Versão | Última verificação | Casos de teste |", "|---|---|---|---|---|---|"]
+    for pasta in sorted((destino / ".lmdf" / "skills").iterdir()):
+        skill = pasta / "SKILL.md"
+        if not skill.exists():
+            continue
+        topo = skill.read_text(encoding="utf-8").split("---", 2)[1]
+        def campo(nome: str) -> str:
+            for l in topo.splitlines():
+                if l.strip().startswith(nome + ":"):
+                    return l.split(":", 1)[1].strip().strip('"')
+            return "?"
+        faz = campo("description").split(". ")[0].rstrip(".")
+        faz = faz if len(faz) <= 110 else faz[:107].rsplit(" ", 1)[0] + "..."
+        casos = len([c for c in (pasta / "evals").iterdir() if c.is_dir()]) if (pasta / "evals").is_dir() else 0
+        linhas.append(f"| `{pasta.name}` | {faz} | {campo('dono')} | {campo('versao')} | {campo('verificado_em')} | {casos} |")
+    linhas.append(FIM_SKILLS)
+    antes, resto = texto.split(INICIO_SKILLS, 1)
+    depois = resto.split(FIM_SKILLS, 1)[1]
+    alvo.write_text(antes + "\n".join(linhas) + depois, encoding="utf-8")
+    return True
+
+
+# ---------------------------------------------------------------- pedidos
+
+STATUS_PEDIDO = ("aberto", "fazendo", "aguardando-aprovado", "travado", "feito", "cancelado")
+FECHADOS = ("feito", "cancelado")
+
+
+def _pedidos_arquivo(destino: Path) -> Path:
+    return destino / "memoria" / "pedidos.json"
+
+
+def ler_pedidos(destino: Path) -> list[dict]:
+    arq = _pedidos_arquivo(destino)
+    return json.loads(arq.read_text(encoding="utf-8")) if arq.exists() else []
+
+
+def gravar_pedidos(destino: Path, pedidos: list[dict]) -> None:
+    arq = _pedidos_arquivo(destino)
+    arq.parent.mkdir(parents=True, exist_ok=True)
+    arq.write_text(json.dumps(pedidos, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    def cel(x: str) -> str:
+        return str(x or "").replace("|", "/").replace("\n", " ")
+    abertos = sorted((p for p in pedidos if p["status"] not in FECHADOS), key=lambda p: (p.get("prazo") or "9999", p["id"]))
+    fechados = [p for p in pedidos if p["status"] in FECHADOS][-20:]
+    md = ["# Pedidos", "",
+          "> Gerado por `python3 .lmdf/lmdf.py pedidos` a partir de `memoria/pedidos.json`. Não edite à mão.",
+          "> Todo pedido do Fundador vira uma linha aqui, com dono, prazo e status. É a lista oficial do que está pendente.", "",
+          "## Abertos", "", "| Pedido | O que | Dono | Prazo | Status | Última nota |", "|---|---|---|---|---|---|"]
+    for p in abertos:
+        nota = p["notas"][-1]["texto"] if p.get("notas") else ""
+        md.append(f"| {p['id']} | {cel(p['titulo'])} | {cel(p['dono'])} | {cel(p.get('prazo'))} | {p['status']} | {cel(nota)[:120]} |")
+    if not abertos:
+        md.append("| — | Nenhum pedido aberto | | | | |")
+    md += ["", "## Fechados (últimos 20)", "", "| Pedido | O que | Dono | Status | Fechado em |", "|---|---|---|---|---|"]
+    for p in reversed(fechados):
+        md.append(f"| {p['id']} | {cel(p['titulo'])} | {cel(p['dono'])} | {p['status']} | {p.get('atualizado_em', '')} |")
+    (destino / "memoria" / "pedidos.md").write_text("\n".join(md) + "\n", encoding="utf-8")
+
+
+def cmd_pedidos(a) -> int:
+    destino = destino_de(a.pasta)
+    pedidos = ler_pedidos(destino)
+    hoje = dt.date.today().isoformat()
+    if a.acao == "novo":
+        if not a.titulo or not a.dono:
+            return erro("pedido novo precisa de --titulo e --dono")
+        numero = max((int(p["id"].split("-")[1]) for p in pedidos), default=0) + 1
+        pedido = {"id": f"P-{numero:03d}", "titulo": a.titulo, "palavras_do_fundador": a.palavras or "",
+                  "pediu": a.pediu or "Fundador", "dono": a.dono, "prazo": a.prazo or "", "status": "aberto",
+                  "criado_em": hoje, "atualizado_em": hoje, "notas": []}
+        if a.nota:
+            pedido["notas"].append({"data": hoje, "por": a.por or a.dono, "texto": a.nota})
+        pedidos.append(pedido)
+        gravar_pedidos(destino, pedidos)
+        print(f"{pedido['id']} criado · dono {a.dono} · memoria/pedidos.md atualizado")
+        return 0
+    if a.acao == "mudar":
+        alvo = next((p for p in pedidos if p["id"] == (a.id or "").upper()), None)
+        if not alvo:
+            return erro(f"pedido {a.id} não existe")
+        if a.status:
+            if a.status not in STATUS_PEDIDO:
+                return erro(f"status inválido. Use: {', '.join(STATUS_PEDIDO)}")
+            alvo["status"] = a.status
+        for campo in ("dono", "prazo", "titulo"):
+            if getattr(a, campo):
+                alvo[campo] = getattr(a, campo)
+        if a.nota:
+            alvo["notas"].append({"data": hoje, "por": a.por or alvo["dono"], "texto": a.nota})
+        alvo["atualizado_em"] = hoje
+        gravar_pedidos(destino, pedidos)
+        print(f"{alvo['id']} · {alvo['status']} · memoria/pedidos.md atualizado")
+        return 0
+    lista = pedidos if a.todos else [p for p in pedidos if p["status"] not in FECHADOS]
+    for p in lista:
+        print(f"{p['id']} · {p['status']} · {p['dono']} · prazo {p.get('prazo') or '-'} · {p['titulo']}")
+    if not lista:
+        print("Nenhum pedido aberto.")
+    return 0
+
+
+# ---------------------------------------------------------------- salvar (git)
+
+def cmd_salvar(a) -> int:
+    """Guarda a empresa no git: um commit por etapa. Nada vai para fora (não há envio para servidor)."""
+    destino = destino_de(a.pasta)
+    if not shutil.which("git"):
+        return erro("o git não está instalado nesta máquina")
+    ignorar = (destino / ".gitignore").read_text(encoding="utf-8") if (destino / ".gitignore").exists() else ""
+    faltam = [x for x in ("cofre/", ".env") if x not in ignorar]
+    if faltam:
+        return erro(f"o .gitignore não protege {', '.join(faltam)}. Acrescente antes de salvar (Constituição, Artigo 1).")
+    git = ["git", "-C", str(destino)]
+    if not (destino / ".git").exists():
+        subprocess.run(git + ["init", "-q"], check=True)
+    subprocess.run(git + ["add", "-A"], check=True)
+    if subprocess.run(git + ["diff", "--cached", "--quiet"]).returncode == 0:
+        print("Nada novo para salvar.")
+        return 0
+    mudados = subprocess.run(git + ["diff", "--cached", "--name-only"], capture_output=True, text=True).stdout.split()
+    mensagem = f"{dt.datetime.now():%Y-%m-%d %H:%M} · {a.mensagem or 'fim de etapa'}"
+    r = subprocess.run(git + ["commit", "-q", "-m", mensagem], capture_output=True, text=True)
+    if r.returncode != 0:
+        return erro("o git não conseguiu salvar: " + (r.stderr.strip() or r.stdout.strip())
+                    + " (se for falta de nome/e-mail: git config --global user.name \"Seu Nome\" e user.email)")
+    print(f"Salvo no git: {len(mudados)} arquivo(s) · {mensagem}")
+    return 0
 
 # ---------------------------------------------------------------- comandos
 
@@ -421,6 +586,8 @@ def cmd_instalar(a) -> int:
     gerar_catalogo(destino)
     criados, _ = sincronizar_skills(destino)
     sincronizar_agentes(destino)
+    gerar_catalogo_de_skills(destino)
+    gravar_pedidos(destino, ler_pedidos(destino))
     if respostas["git"] == "s" and not (destino / ".git").exists() and shutil.which("git"):
         import subprocess
         subprocess.run(["git", "init", "-q", str(destino)], check=False)
@@ -435,6 +602,11 @@ def cmd_atualizar(a) -> int:
     destino = destino_de(a.pasta)
     origem = origem_de(destino)
     antes, depois = versao(destino / ".lmdf"), versao(origem)
+    def numero(v: str) -> tuple:
+        return tuple(int(x) for x in v.split(".") if x.isdigit()) if v != "?" else (0,)
+    if numero(depois) < numero(antes):
+        return erro(f"a fonte em {origem} tem a versão {depois}, mais velha que a instalada ({antes}). "
+                    f"Atualizar daria um passo para trás. Rode primeiro: git -C {origem} pull")
     faltando = [n for n in ("CONSTITUICAO.md", "instrucoes-da-ceo.md", "skills", "agentes") if not (origem / "nucleo" / n).exists()]
     if faltando:
         return erro(f"a fonte do framework em {origem} está desatualizada (versão {depois}, faltam: {', '.join(faltando)}). "
@@ -453,8 +625,14 @@ def cmd_atualizar(a) -> int:
     for nicho in nichos_instalados(destino):  # só os nichos que a empresa usa
         if (origem / "nichos" / nicho).is_dir():
             trocar(origem / "nichos" / nicho, destino / ".lmdf" / "nichos" / nicho)
-    avisos = migrar_portas(origem, destino) + avisos_de_migracao(destino)
+    avisos = migrar_portas(origem, destino) + avisos_de_migracao(destino, aplicar=a.aplicar_ajustes)
+    # modelos novos que a empresa ainda não tem (só acrescenta; nunca troca o que já existe)
+    for rel in ("organizacao/rotinas/README.md", "organizacao/rotinas/_modelo.md"):
+        copiar_se_nao_existe(origem / "nucleo" / "modelos" / rel, destino / rel)
     gerar_catalogo(destino)
+    if not gerar_catalogo_de_skills(destino):
+        avisos.append("organizacao/catalogo-de-skills.md não tem as marcas do trecho do núcleo "
+                      f"({INICIO_SKILLS} … {FIM_SKILLS}); a tabela das skills de base não foi atualizada.")
     sincronizar_skills(destino)
     gerados, removidos, pulados = sincronizar_agentes(destino)
     print(f"Núcleo atualizado: {antes} → {depois}. Dados da empresa intactos.")
@@ -626,14 +804,25 @@ def main() -> int:
     s = sub.add_parser("nichos"); s.add_argument("--pasta"); s.add_argument("--adicionar"); s.add_argument("--remover")
     s.add_argument("--confirmar", action="store_true")
     sub.add_parser("verificar-pacotes", help="(mantenedor) valida os pacotes e refaz o índice de nichos")
-    for nome in ("atualizar", "sincronizar", "status"):
+    for nome in ("sincronizar", "status"):
         s = sub.add_parser(nome); s.add_argument("--pasta")
+    s = sub.add_parser("atualizar"); s.add_argument("--pasta")
+    s.add_argument("--aplicar-ajustes", action="store_true", help="troca as linhas antigas que contradizem a Constituição")
+    s = sub.add_parser("salvar", help="guarda a empresa no git (um commit)"); s.add_argument("--pasta")
+    s.add_argument("-m", "--mensagem")
+    s = sub.add_parser("pedidos", help="lista oficial de pedidos: novo, mudar, listar")
+    s.add_argument("acao", nargs="?", choices=("novo", "mudar", "listar"), default="listar")
+    s.add_argument("id", nargs="?"); s.add_argument("--pasta"); s.add_argument("--titulo"); s.add_argument("--dono")
+    s.add_argument("--prazo"); s.add_argument("--status"); s.add_argument("--nota"); s.add_argument("--por")
+    s.add_argument("--pediu"); s.add_argument("--palavras", help="as palavras exatas do Fundador")
+    s.add_argument("--todos", action="store_true")
     s = sub.add_parser("areas"); s.add_argument("--pasta"); s.add_argument("--manter"); s.add_argument("--adicionar")
     s.add_argument("--confirmar", action="store_true", help="remove de fato (só depois do aprovado do Fundador)")
     a = p.parse_args()
     return {"instalar": cmd_instalar, "atualizar": cmd_atualizar, "areas": cmd_areas,
             "sincronizar": cmd_sincronizar, "status": cmd_status,
-            "nichos": cmd_nichos, "verificar-pacotes": cmd_verificar_pacotes}[a.comando](a)
+            "nichos": cmd_nichos, "verificar-pacotes": cmd_verificar_pacotes,
+            "salvar": cmd_salvar, "pedidos": cmd_pedidos}[a.comando](a)
 
 
 if __name__ == "__main__":

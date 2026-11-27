@@ -40,6 +40,8 @@ não servem (com o seu aprovado) e propõe os primeiros cargos. A partir daí o 
 | `python3 .lmdf/lmdf.py areas --adicionar NOME` | Traz uma área de volta |
 | `python3 .lmdf/lmdf.py nichos` | Nichos instalados e disponíveis |
 | `python3 .lmdf/lmdf.py nichos --adicionar SLUG` | Baixa o pacote de um nicho (ex.: `gestao-condominial`) |
+| `python3 .lmdf/lmdf.py pedidos` | Pedidos abertos (`novo`, `mudar`, `--todos`) |
+| `python3 .lmdf/lmdf.py salvar -m "..."` | Guarda a empresa no git (um commit por etapa) |
 | `python3 .lmdf/lmdf.py sincronizar` | Liga as skills novas e gera os subagentes dos cargos ativos (`.claude/agents/`) |
 | `python3 .lmdf/lmdf.py atualizar` | Atualiza o framework sem tocar nos dados da empresa (rode `git pull` em `~/.lmdf-fonte` antes) |
 

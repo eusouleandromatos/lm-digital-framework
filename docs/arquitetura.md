@@ -1,6 +1,6 @@
 # Arquitetura
 
-> Como o LM Digital Framework é montado e por quê. Versão 1.3.0.
+> Como o LM Digital Framework é montado e por quê. Versão 1.4.0.
 
 ## Produto e instalação
 

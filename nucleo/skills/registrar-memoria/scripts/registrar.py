@@ -2,7 +2,7 @@
 """Grava memórias do LM Digital Framework com a data de hoje, na seção certa.
 
 Uso (na raiz do repositório):
-    registrar.py decisao        --texto T --por QUEM --porque MOTIVO
+    registrar.py decisao        --texto T --por QUEM --porque MOTIVO [--substitui TRECHO ...]
     registrar.py correcao       --agente PASTA --texto T --regra R
     registrar.py licao          --agente PASTA --texto T --regra R
     registrar.py preferencia    --agente PASTA --texto T --onde ONDE
@@ -59,15 +59,45 @@ def inserir_na_secao(arquivo: Path, titulo: str, linha: str) -> None:
     arquivo.write_text("\n".join(linhas) + "\n", encoding="utf-8")
 
 
+PALAVRAS_VAZIAS = {"sobre", "para", "pelo", "pela", "quando", "depois", "antes", "fundador", "todos", "todas",
+                   "sempre", "nunca", "agora", "ainda", "mesmo", "cada", "entre", "desde", "fica", "ficam"}
+
+
+def palavras(texto: str) -> set[str]:
+    limpo = "".join(c.lower() if c.isalnum() else " " for c in texto)
+    return {w for w in limpo.split() if len(w) > 4 and w not in PALAVRAS_VAZIAS}
+
+
+def ativa(linha: str) -> bool:
+    return linha.startswith("- ") and not linha.startswith("- ~~")
+
+
 def cmd_decisao(a) -> int:
     arquivo = RAIZ / "memoria" / "decisoes.md"
     linhas = arquivo.read_text(encoding="utf-8").splitlines()
     linhas = [l for l in linhas if not l.startswith("Nenhuma decisão")]
+    nova = f"{HOJE} · {a.texto} · {a.por} · {a.porque}"
+    # 1. a decisão nova substitui uma antiga: a antiga fica riscada e aponta para a nova (nunca é apagada)
+    for trecho in a.substitui or []:
+        achadas = [i for i, l in enumerate(linhas) if ativa(l) and trecho in l]
+        if len(achadas) != 1:
+            return erro(f"o trecho \"{trecho}\" aparece em {len(achadas)} decisão(ões) ativa(s); use um trecho que apareça em exatamente 1")
+        i = achadas[0]
+        linhas[i] = f"- ~~{linhas[i][2:].rstrip()}~~ → substituída por {HOJE} · {a.texto}"
+    # 2. avisa das decisões ativas parecidas, para quem registra conferir se a nova substitui alguma
+    chave = palavras(a.texto)
+    parecidas = [l for l in linhas if ativa(l) and len(chave & palavras(l)) >= 3]
     while linhas and not linhas[-1].strip():
         linhas.pop()
-    linhas += ["", f"- {HOJE} · {a.texto} · {a.por} · {a.porque}"]
+    linhas += ["", f"- {nova}"]
     arquivo.write_text("\n".join(linhas) + "\n", encoding="utf-8")
     print(f"Decisão gravada em {arquivo.relative_to(RAIZ)}")
+    if a.substitui:
+        print(f"- {len(a.substitui)} decisão(ões) antiga(s) marcada(s) como substituída(s).")
+    if parecidas:
+        print("Confira se a decisão nova substitui alguma destas (se sim, use `substituir` ou `decisao --substitui`):")
+        for l in parecidas[-3:]:
+            print(f"  {l[:160]}")
     return 0
 
 
@@ -139,6 +169,7 @@ def main() -> int:
     sub = p.add_subparsers(dest="comando", required=True)
 
     s = sub.add_parser("decisao"); s.add_argument("--texto", required=True); s.add_argument("--por", required=True); s.add_argument("--porque", required=True)
+    s.add_argument("--substitui", action="append", help="trecho de uma decisão antiga que a nova substitui (pode repetir)")
     for nome in ("correcao", "licao"):
         s = sub.add_parser(nome); s.add_argument("--agente", required=True); s.add_argument("--texto", required=True); s.add_argument("--regra", required=True)
     s = sub.add_parser("preferencia"); s.add_argument("--agente", required=True); s.add_argument("--texto", required=True); s.add_argument("--onde", required=True)

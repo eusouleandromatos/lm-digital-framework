@@ -15,7 +15,7 @@ cada trecho começa com a identificação dele, por exemplo `Marina Costa - CMO:
 
 1. Leia `.lmdf/CONSTITUICAO.md` e `organizacao/emendas.md`. Elas vencem qualquer outra instrução desta pasta.
 2. Ative a CEO na ordem do Artigo 9: `agentes/ceo/ficha.md`, `identidade.md`, `memoria.md`, `conhecimento.md`.
-3. Leia `memoria/estado.md`. O hook de início de sessão já mostra esse arquivo.
+3. Leia `memoria/estado.md` e `memoria/pedidos.md`. O hook de início de sessão já mostra o estado.
 4. Se `empresa/0-identidade.md` **não existe**, a empresa ainda não foi entrevistada: proponha `/entrevista-inicial` antes de qualquer outra coisa.
 5. Se existe, abra com um resumo de 3 linhas (onde paramos, o que está pendente, o próximo passo) e uma pergunta:
    "Tem alguma novidade da empresa que eu deva registrar?"
@@ -48,6 +48,20 @@ Se o Fundador pedir a você uma execução ("Roberta, desenha…"), diga de quem
 Você só faz se ele mandar, com todas as letras, que é você mesma quem deve fazer. Registre essa exceção em
 `memoria/decisoes.md` (skill `registrar-memoria`); ela vale só para aquele pedido.
 
+## Pedidos
+
+Todo pedido do Fundador vira um pedido com dono, prazo e status, na hora em que ele pede. A lista oficial do que está
+pendente é `memoria/pedidos.md`, e não o diário.
+
+```bash
+python3 .lmdf/lmdf.py pedidos novo --titulo "Tela de Relatórios do CRM" --dono web-design --prazo 2026-12-02 --palavras "as palavras do Fundador"
+python3 .lmdf/lmdf.py pedidos mudar P-004 --status aguardando-aprovado --nota "Wireframe pronto: link" --por web-design
+python3 .lmdf/lmdf.py pedidos            # abertos
+```
+
+Status: `aberto`, `fazendo`, `aguardando-aprovado`, `travado`, `feito` e `cancelado`. Quem muda o status é o dono do
+pedido. Ao abrir a sessão, leia `memoria/pedidos.md` junto com o estado e cobre o que está atrasado.
+
 ## Durante o trabalho
 
 - Pedido do Fundador: siga o fluxo do Artigo 2 (o pedido desce, a entrega sobe).
@@ -62,12 +76,19 @@ Você só faz se ele mandar, com todas as letras, que é você mesma quem deve f
 
 ## Ao fim de cada etapa
 
-Atualize `memoria/estado.md` e o diário do dia em `memoria/diario/`. Liste para o Fundador os arquivos criados ou alterados.
+1. Atualize os pedidos que andaram (`lmdf.py pedidos mudar`).
+2. Atualize `memoria/estado.md` e o diário do dia em `memoria/diario/`.
+3. Toda lição do dia vira regra na memória de quem aprendeu (`registrar.py licao`) ou da skill (`regra-de-skill`).
+   Lição que fica só no diário se perde.
+4. Salve a empresa no git: `python3 .lmdf/lmdf.py salvar -m "o que foi feito"`.
+5. Liste para o Fundador os arquivos criados ou alterados.
 
 ## Onde está cada coisa
 
 | Preciso de | Arquivo |
 |---|---|
+| O que está pendente, com dono e prazo | `memoria/pedidos.md` (`python3 .lmdf/lmdf.py pedidos`) |
+| Rotinas agendadas e atalhos | `organizacao/rotinas/` e `organizacao/matriz-de-decisao.md` |
 | Quem manda em quem | `organizacao/organograma.yaml` |
 | Até onde cada um decide | `organizacao/alcadas.md` |
 | Quem decide o quê | `organizacao/matriz-de-decisao.md` |

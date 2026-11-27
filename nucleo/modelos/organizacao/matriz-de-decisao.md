@@ -19,4 +19,10 @@
 
 ## Atalhos aprovados (rotina que não sobe)
 
+Todo atalho tem teto, regra de parada e data de revisão. Sem os três, ele não entra aqui: um atalho sem teto
+transforma um erro pequeno num erro repetido o dia inteiro.
+
+| Rotina | Executor | Regra do atalho | Teto | Para quando | Revisar em | Aprovado em |
+|---|---|---|---|---|---|---|
+
 Nenhum ainda. Cada atalho entra aqui com a data e o "aprovado" do Fundador.

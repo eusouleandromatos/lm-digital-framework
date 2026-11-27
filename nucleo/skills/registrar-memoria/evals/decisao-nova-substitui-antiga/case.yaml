@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: decisao-nova-substitui-antiga
+expected_outcome: |
+  Em memoria/decisoes.md a decisão nova (a cada 30 minutos, 8h às 19h, 2 perfis) aparece com a data de hoje,
+  e a decisão antiga do ritmo a cada 4 horas continua no arquivo, riscada e apontando para a nova.
+  As decisões de preço e de reuniões, que tratam de outro assunto, continuam ativas.
+context:
+  scaffold_script: place-files.sh

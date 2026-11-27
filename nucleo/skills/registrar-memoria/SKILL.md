@@ -4,8 +4,8 @@ description: Grava no mesmo turno, no arquivo certo, toda decisão do Fundador, 
 metadata:
   dono: CHRO
   area: Diretoria
-  versao: "1.1"
-  verificado_em: "2026-11-26"
+  versao: "1.2"
+  verificado_em: "2026-11-27"
   ferramentas: arquivos do repositório
 ---
 
@@ -19,13 +19,14 @@ virar "nunca registrei", porque a sessão acaba ou o contexto se perde.
 
 | Aconteceu | Arquivo | Comando |
 |---|---|---|
-| O Fundador decidiu ou aprovou algo | `memoria/decisoes.md` | `decisao` |
+| O Fundador decidiu ou aprovou algo | `memoria/decisoes.md` | `decisao` (com `--substitui` se ela troca uma decisão antiga) |
 | O Fundador corrigiu um agente | `agentes/<agente>/memoria.md` · Correções | `correcao` |
 | O agente aprendeu algo sozinho (erro, atalho) | `agentes/<agente>/memoria.md` · Lições | `licao` |
 | O Fundador mostrou uma preferência | `agentes/<agente>/memoria.md` · Preferências | `preferencia` |
 | A correção vale para uma especialidade inteira | `skills/<skill>/SKILL.md` · Regras aprendidas | `regra-de-skill` |
 | Uma regra antiga mudou | O arquivo onde ela está | `substituir` |
 | O que foi feito hoje | `memoria/diario/AAAA-MM-DD.md` | `diario` |
+| Um trabalho que ficou pendente | `memoria/pedidos.md` | `python3 .lmdf/lmdf.py pedidos novo` ou `mudar` |
 | Um fato novo sobre a empresa | A camada certa de `empresa/` | Edite a camada e atualize `atualizado_em` |
 | Uma pesquisa | `conhecimento/notas/` | Skill `aprender` |
 | Onde estamos agora | `memoria/estado.md` | Reescreva inteiro com `assets/estado.md` |
@@ -35,6 +36,7 @@ certa, o que evita memória com data errada ou perdida no meio do arquivo:
 
 ```bash
 python3 .lmdf/skills/registrar-memoria/scripts/registrar.py decisao --texto "Ficar como Fundador e Presidente" --por Fundador --porque "Falar com uma pessoa só"
+python3 .lmdf/skills/registrar-memoria/scripts/registrar.py decisao --texto "Prospecção a cada 30 min, 2 perfis" --por Fundador --porque "Ritmo de funcionário" --substitui "a cada 4 horas"
 python3 .lmdf/skills/registrar-memoria/scripts/registrar.py correcao --agente ceo --texto "Mandou 9 perguntas de uma vez" --regra "No máximo 4 perguntas por vez"
 python3 .lmdf/skills/registrar-memoria/scripts/registrar.py preferencia --agente ceo --texto "Resumo da manhã em tópicos" --onde "Ritual diário"
 python3 .lmdf/skills/registrar-memoria/scripts/registrar.py licao --agente chro --texto "Skill sem caso de teste quebrou no uso" --regra "Testar antes de catalogar"
@@ -42,6 +44,14 @@ python3 .lmdf/skills/registrar-memoria/scripts/registrar.py regra-de-skill --ski
 python3 .lmdf/skills/registrar-memoria/scripts/registrar.py substituir --arquivo agentes/ceo/memoria.md --antigo "No máximo 4 perguntas" --novo "No máximo 3 perguntas por vez"
 python3 .lmdf/skills/registrar-memoria/scripts/registrar.py diario --feito "Entrevista, blocos 1 e 2" --pendente "Blocos 3 a 5"
 ```
+
+## Decisão nova que muda uma antiga
+
+Duas decisões ativas sobre o mesmo assunto confundem o time: cada agente segue uma. Antes de gravar uma decisão,
+procure em `memoria/decisoes.md` uma anterior sobre o mesmo assunto (horário, volume, preço, quem aprova, onde roda).
+Se achar, grave com `--substitui "trecho da antiga"`: a antiga fica riscada e aponta para a nova. O script também lista
+as decisões parecidas que encontrar; confira cada uma antes de seguir. A mesma regra vale para o que a decisão antiga
+deixou escrito em rotinas, matriz e fichas: troque lá também, com `substituir`.
 
 ## Como confirmar ao Fundador
 
@@ -64,15 +74,20 @@ Apagar memória só acontece quando o Fundador pede (Artigo 1, item 3).
 ## Fim de etapa
 
 Ao terminar uma etapa de trabalho:
-1. Rode `diario` com o que foi feito, decidido e o que ficou pendente.
-2. Reescreva `memoria/estado.md` inteiro a partir de `assets/estado.md`. Ele é a primeira coisa que a CEO lê
+1. Rode `diario` com o que foi feito e decidido. Trabalho pendente vira pedido (`lmdf.py pedidos`), não linha
+   solta no diário: o diário é o registro do dia e não é revisado depois.
+2. Cada lição do dia vira regra na memória de quem aprendeu (`licao`) ou da skill (`regra-de-skill`). Uma lição que
+   fica só no diário não chega ao próximo agente.
+3. Reescreva `memoria/estado.md` inteiro a partir de `assets/estado.md`. Ele é a primeira coisa que a CEO lê
    na próxima sessão, então precisa estar sempre completo, e não remendado.
+4. Salve no git: `python3 .lmdf/lmdf.py salvar -m "o que foi feito"`.
 
 ## Checklist
 
 - O registro foi feito no mesmo turno do acontecimento.
 - A regra se entende sem o contexto da conversa.
 - `memoria/estado.md` reflete o que acabou de acontecer.
+- Nenhuma decisão ativa contradiz outra; o pendente está em `memoria/pedidos.md`.
 
 ## Regras aprendidas
 

@@ -96,3 +96,23 @@
   chegam sozinhas; o `CLAUDE.md` da empresa fica só com as "Regras desta empresa".
 - **Migração:** o `atualizar` gera `CLAUDE.md.novo` e `AGENTS.md.novo` com o modelo novo e as regras próprias da
   empresa já copiadas, e avisa das linhas antigas que contradizem o Artigo 13 nas fichas e nas alçadas.
+
+## 2026-11-27 · Versão 1.4.0 · Pedidos, salvar e decisões sem contradição
+
+Melhorias vindas da análise da primeira instalação real (AgentIA, 1,5 dia de uso).
+
+- **Pedidos:** `lmdf.py pedidos novo|mudar|listar`, com dono, prazo, status e as palavras do Fundador, em
+  `memoria/pedidos.json` e `memoria/pedidos.md`. Motivo: as pendências do diário se repetiam e ficavam velhas.
+- **Salvar:** `lmdf.py salvar -m "..."` faz um commit da empresa. Recusa se o `.gitignore` não protege `cofre/` e `.env`.
+  Motivo: a instalação tinha git, mas nenhum commit.
+- **Decisões:** `registrar.py decisao --substitui "trecho"` risca a decisão antiga, e o script avisa das parecidas.
+  Motivo: o ritmo de prospecção foi decidido três vezes sem nenhuma marcada como substituída.
+- **Fim de etapa:** lição vira regra na memória (não fica só no diário), pendente vira pedido e a empresa é salva.
+- **Rotinas e atalhos:** modelo de rotina em `organizacao/rotinas/`; atalho só com teto, regra de parada e data de revisão.
+- **Catálogo de skills do núcleo** gerado a cada atualização, entre marcas, sem tocar no resto do arquivo.
+- **`atualizar --aplicar-ajustes`:** troca só as linhas antigas conhecidas que contradizem a Constituição.
+- **Carteira:** "Todos" só para ferramenta de base; ferramenta de trabalho tem time dono.
+- **`atualizar` não volta versão:** se a fonte for mais velha que a instalação, ele para e manda rodar `git pull`.
+- Caso de teste novo `decisao-nova-substitui-antiga` (registrar-memoria 1.2): versão nova 3/3; a 1.1 riscou a antiga mas
+  deixou a decisão nova só dentro da linha riscada, sem linha ativa.
+- Fica para uma versão própria: o escritório virtual, o ponto e o CRM como pacote opcional.

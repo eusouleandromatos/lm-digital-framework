@@ -34,7 +34,8 @@ ativado_em: null
 - [o que parece ser deste cargo, mas é de outro, e de quem é]
 
 ## Ferramentas e skills
-- Ferramentas: só as da carteira do time (`organizacao/carteira-de-ferramentas.md`).
+- Ferramentas: só as da carteira do time (`organizacao/carteira-de-ferramentas.md`). Para fechar a lista no
+  subagente, preencha `ferramentas_claude` no topo da ficha e rode `python3 .lmdf/lmdf.py sincronizar`.
 - Skills que comanda: [ ]
 
 ## Travas

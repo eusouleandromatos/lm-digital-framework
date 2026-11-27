@@ -10,8 +10,9 @@
 ## Ativos
 - [cargo] · [nome]
 
-## Pendências
-- [item] · [de quem depende]
+## Pedidos abertos
+A lista completa está em `memoria/pedidos.md`. Aqui, só os que importam hoje:
+- [P-000] · [o que] · [dono] · [status]
 
 ## Aguardando o Fundador
 - [decisão ou aprovação]

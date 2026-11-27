@@ -2,6 +2,8 @@
 
 > Cada time é dono das suas ferramentas. Quem decide esta lista é o Fundador (Constituição, Artigo 8).
 > Um agente só usa ferramenta que está liberada aqui para o time dele.
+> "Todos" só vale para ferramenta de base (arquivos, busca na web). Ferramenta de trabalho tem um time dono:
+> o Figma é do design, o gerenciador de anúncios é do tráfego (Artigo 13).
 
 ## Liberadas
 
