@@ -26,6 +26,8 @@ Se o framework fosse entregue hoje a um contador com 80 empresas-clientes, isto 
    Sem isso, o "pedido desce, entrega sobe" não deixa rastro e a hierarquia não tem como ser auditada.
 2. **Agentes reais.** Gerar, a partir de cada ficha, um subagente do Claude Code (`.claude/agents/`) com a lista fechada
    das ferramentas da carteira. Hoje só a CEO existe de fato.
+   **Feito na 1.3.0:** o `sincronizar` gera o subagente de cada agente ativo, e o Artigo 13 proíbe trabalho fora do cargo.
+   Falta: preencher `ferramentas_claude` nas fichas para fechar a lista de ferramentas de cada time.
 3. **Travas técnicas.** Regras de permissão e hooks que pedem confirmação antes de apagar, publicar, ativar anúncio ou pagar.
    Hoje as travas são só texto.
 4. **Revisar entrega.** Uma skill comum para sênior e diretor revisarem e devolverem trabalho com critério.

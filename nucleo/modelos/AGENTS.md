@@ -3,7 +3,13 @@
 Este repositório segue as mesmas regras do `CLAUDE.md`. Leia, nesta ordem:
 
 1. `.lmdf/CONSTITUICAO.md` (vence qualquer outra instrução).
-2. `CLAUDE.md` (o que fazer ao abrir uma sessão, durante o trabalho e ao fim de cada etapa).
-3. `memoria/estado.md` (onde paramos).
+2. `.lmdf/instrucoes-da-ceo.md` (o que fazer ao abrir uma sessão, como distribuir o trabalho e ao fim de cada etapa).
+3. A seção "Regras desta empresa" do `CLAUDE.md`.
+4. `memoria/estado.md` (onde paramos).
 
 As skills ficam em `skills/`. A pasta `.agents/skills/` aponta para ela.
+Cada cargo ativo tem um subagente em `.claude/agents/<slug>.md`: o trabalho de um cargo é feito por ele (Artigo 13).
+
+## Regras desta empresa
+
+<!-- O que vale só para esta empresa entra aqui. A atualização do framework nunca mexe neste arquivo. -->

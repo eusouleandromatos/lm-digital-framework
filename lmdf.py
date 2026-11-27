@@ -23,7 +23,6 @@ Só usa a biblioteca padrão do Python.
 from __future__ import annotations
 
 import argparse
-import filecmp
 import shutil
 import sys
 from pathlib import Path
@@ -187,6 +186,158 @@ def sincronizar_skills(destino: Path) -> tuple[int, int]:
                 criados += 1
     return criados, removidos
 
+MARCA_GERADO = "<!-- gerado por .lmdf/lmdf.py sincronizar"
+
+
+def _aspas(texto: str) -> str:
+    return '"' + texto.replace("\\", "\\\\").replace('"', '\\"') + '"'
+
+
+def _resumo_entrega(ficha: Path) -> str:
+    linhas = []
+    for linha in secao(ficha, "O que entrega").splitlines():
+        linha = linha.strip().lstrip("-*").strip()
+        if linha:
+            linhas.append(linha.replace("**", "").replace("`", ""))
+    texto = " ".join(linhas)
+    return texto if len(texto) <= 260 else texto[:257].rsplit(" ", 1)[0] + "..."
+
+
+def texto_do_subagente(slug: str, ficha: Path) -> str:
+    d = ler_frontmatter(ficha)
+    nome, cargo = d.get("nome", slug), d.get("cargo", slug)
+    sigla = d.get("sigla", "")
+    titulo = f"{cargo} ({sigla})" if sigla else cargo
+    chefe = d.get("reporta_a", "CEO")
+    assinatura = d.get("assinatura") or f"{nome} - {sigla or cargo}:"
+    descricao = (f"{nome}, {titulo}, área {d.get('area', '?')}, reporta a {chefe}. "
+                 f"Chame para todo trabalho deste cargo: {_resumo_entrega(ficha) or 'ver a ficha'} "
+                 "Só este subagente faz esse trabalho (Constituição, Artigo 13).")
+    topo = ["---", f"name: {slug}", f"description: {_aspas(descricao)}"]
+    ferramentas = d.get("ferramentas_claude", "").strip("[] ")
+    if ferramentas:
+        topo.append(f"tools: {ferramentas}")
+    topo.append("---")
+    corpo = f"""
+{MARCA_GERADO} a partir de agentes/{slug}/ficha.md. Não edite aqui: mude a ficha e rode o sincronizar. -->
+
+# {nome} · {titulo}
+
+Você é {nome}, {titulo} da empresa. Seu chefe direto é {chefe}. Quem te chamou te passou um pedido: você faz a
+entrega do seu cargo e devolve a quem pediu.
+
+## Antes de começar
+
+Leia, nesta ordem (Constituição, Artigo 9):
+
+1. `.lmdf/CONSTITUICAO.md`, `organizacao/emendas.md` e a seção "Regras desta empresa" do `CLAUDE.md`.
+2. `agentes/{slug}/ficha.md`, `identidade.md`, `memoria.md` e `conhecimento.md`.
+3. `memoria/estado.md`, só a parte que toca o seu trabalho.
+
+## Regras
+
+- Toda fala e toda entrega começam com `{assinatura}` (Artigo 11).
+- Faça só o que está em "O que entrega" na sua ficha (Artigo 13). Se o pedido, inteiro ou em parte, é de outro cargo,
+  não faça essa parte: diga no retorno de quem é.
+- Use só as ferramentas do seu time em `organizacao/carteira-de-ferramentas.md` e as skills da sua ficha.
+- Nada sai da empresa (publicar, enviar, gastar, apagar) sem o aprovado do Fundador (Artigo 1). Você prepara;
+  quem aprova é ele.
+- Não sabe? Skill `aprender`. Aprendeu ou foi corrigido? Skill `registrar-memoria`, no mesmo turno, na sua `memoria.md`.
+- Você não fala direto com o Fundador: o seu retorno vai para quem te chamou.
+
+## Retorno
+
+Termine sempre com:
+
+- **Entregue:** o que você fez, em 1 a 3 linhas.
+- **Arquivos:** os caminhos criados ou alterados.
+- **Precisa de aprovado:** o que depende do Fundador ou do chefe.
+- **Fora do meu cargo:** o que foi pedido e é de outro cargo, e de quem é.
+"""
+    return "\n".join(topo) + "\n" + corpo
+
+
+def sincronizar_agentes(destino: Path) -> tuple[int, int, list[str]]:
+    """Gera .claude/agents/<slug>.md para cada agente ativo (menos a CEO, que é a sessão principal).
+    Só mexe em arquivos que ele mesmo gerou."""
+    pasta = destino / ".claude" / "agents"
+    ativos = {}
+    base = destino / "agentes"
+    if base.is_dir():
+        for p in sorted(base.iterdir()):
+            ficha = p / "ficha.md"
+            if p.name.startswith("_") or p.name == "ceo" or not ficha.exists():
+                continue
+            if ler_frontmatter(ficha).get("status", "") == "ativo":
+                ativos[p.name] = ficha
+    gerados = removidos = 0
+    pulados = []
+    pasta.mkdir(parents=True, exist_ok=True)
+    for slug, ficha in ativos.items():
+        alvo = pasta / f"{slug}.md"
+        if alvo.exists() and MARCA_GERADO not in alvo.read_text(encoding="utf-8"):
+            pulados.append(slug)  # escrito à mão: não sobrescreve
+            continue
+        novo = texto_do_subagente(slug, ficha)
+        if not alvo.exists() or alvo.read_text(encoding="utf-8") != novo:
+            alvo.write_text(novo, encoding="utf-8")
+            gerados += 1
+    for item in pasta.glob("*.md"):
+        if item.stem not in ativos and MARCA_GERADO in item.read_text(encoding="utf-8"):
+            item.unlink()  # agente arquivado: o subagente gerado sai junto
+            removidos += 1
+    return gerados, removidos, pulados
+
+
+def linhas_proprias(atual: Path, legados: list[Path]) -> list[str]:
+    """Linhas que a empresa acrescentou a um CLAUDE.md/AGENTS.md antigo (não estão em nenhum modelo anterior)."""
+    conhecidas = set()
+    for arq in legados:
+        conhecidas.update(l.rstrip() for l in arq.read_text(encoding="utf-8").splitlines())
+    proprias = []
+    for linha in atual.read_text(encoding="utf-8").splitlines():
+        if linha.rstrip() in conhecidas or not linha.strip():
+            continue
+        proprias.append(linha.rstrip())
+    return proprias
+
+
+def migrar_portas(origem: Path, destino: Path) -> list[str]:
+    """CLAUDE.md e AGENTS.md: a partir da 1.3 eles só importam o núcleo e guardam as regras da empresa."""
+    avisos = []
+    legado = origem / "nucleo" / "modelos" / "legado"
+    for nome, chave in (("CLAUDE.md", "@.lmdf/instrucoes-da-ceo.md"), ("AGENTS.md", ".lmdf/instrucoes-da-ceo.md")):
+        atual, modelo = destino / nome, origem / "nucleo" / "modelos" / nome
+        if not atual.exists():
+            shutil.copy2(modelo, atual)
+            continue
+        if chave in atual.read_text(encoding="utf-8"):
+            continue  # já está no formato novo
+        texto = modelo.read_text(encoding="utf-8").rstrip() + "\n"
+        proprias = linhas_proprias(atual, sorted(legado.glob(nome.replace(".md", "-*.md"))))
+        if proprias:
+            texto += "\n" + "\n".join(proprias) + "\n"
+        (destino / f"{nome}.novo").write_text(texto, encoding="utf-8")
+        avisos.append(f"{nome}.novo: modelo novo com {len(proprias)} linha(s) próprias da empresa já copiadas. "
+                      f"Confira e troque: mv {nome} {nome}.antigo && mv {nome}.novo {nome}")
+    return avisos
+
+
+LINHAS_ANTIGAS = {
+    "agentes/ceo/ficha.md": "- Enquanto um diretor não está ativo, responde pela alçada dele.",
+    "organizacao/alcadas.md": "- Enquanto um diretor não estiver ativo, a CEO responde pela alçada dele e sobe ao Fundador o que for de dono.",
+}
+
+
+def avisos_de_migracao(destino: Path) -> list[str]:
+    avisos = []
+    for caminho, linha in LINHAS_ANTIGAS.items():
+        arq = destino / caminho
+        if arq.exists() and linha in arq.read_text(encoding="utf-8"):
+            avisos.append(f"{caminho} ainda tem a linha antiga \"{linha[2:60]}…\", que contradiz o Artigo 13. "
+                          "Peça à CHRO para trocá-la pelo texto do modelo novo (.lmdf/agentes-modelo/).")
+    return avisos
+
 # ---------------------------------------------------------------- comandos
 
 def perguntar(texto: str, padrao: str, automatico: bool) -> str:
@@ -245,6 +396,8 @@ def cmd_instalar(a) -> int:
 
     # núcleo (o que a atualização troca)
     trocar(nucleo / "CONSTITUICAO.md", destino / ".lmdf" / "CONSTITUICAO.md")
+    trocar(nucleo / "instrucoes-da-ceo.md", destino / ".lmdf" / "instrucoes-da-ceo.md")
+    trocar(nucleo / "agentes", destino / ".lmdf" / "agentes-modelo")
     trocar(nucleo / "skills", destino / ".lmdf" / "skills")
     trocar(origem / "areas", destino / ".lmdf" / "areas")
     if (origem / "nichos" / "INDICE.md").exists():
@@ -267,6 +420,7 @@ def cmd_instalar(a) -> int:
     gravar_cadastro(destino, respostas)
     gerar_catalogo(destino)
     criados, _ = sincronizar_skills(destino)
+    sincronizar_agentes(destino)
     if respostas["git"] == "s" and not (destino / ".git").exists() and shutil.which("git"):
         import subprocess
         subprocess.run(["git", "init", "-q", str(destino)], check=False)
@@ -281,7 +435,13 @@ def cmd_atualizar(a) -> int:
     destino = destino_de(a.pasta)
     origem = origem_de(destino)
     antes, depois = versao(destino / ".lmdf"), versao(origem)
+    faltando = [n for n in ("CONSTITUICAO.md", "instrucoes-da-ceo.md", "skills", "agentes") if not (origem / "nucleo" / n).exists()]
+    if faltando:
+        return erro(f"a fonte do framework em {origem} está desatualizada (versão {depois}, faltam: {', '.join(faltando)}). "
+                    f"Rode primeiro: git -C {origem} pull")
     trocar(origem / "nucleo" / "CONSTITUICAO.md", destino / ".lmdf" / "CONSTITUICAO.md")
+    trocar(origem / "nucleo" / "instrucoes-da-ceo.md", destino / ".lmdf" / "instrucoes-da-ceo.md")
+    trocar(origem / "nucleo" / "agentes", destino / ".lmdf" / "agentes-modelo")
     trocar(origem / "nucleo" / "skills", destino / ".lmdf" / "skills")
     trocar(origem / "lmdf.py", destino / ".lmdf" / "lmdf.py")
     trocar(origem / "VERSAO", destino / ".lmdf" / "versao")
@@ -293,17 +453,16 @@ def cmd_atualizar(a) -> int:
     for nicho in nichos_instalados(destino):  # só os nichos que a empresa usa
         if (origem / "nichos" / nicho).is_dir():
             trocar(origem / "nichos" / nicho, destino / ".lmdf" / "nichos" / nicho)
-    avisos = []
-    for nome in ("CLAUDE.md", "AGENTS.md"):
-        novo, atual = origem / "nucleo" / "modelos" / nome, destino / nome
-        if atual.exists() and not filecmp.cmp(novo, atual, shallow=False):
-            shutil.copy2(novo, destino / f"{nome}.novo")
-            avisos.append(f"{nome}.novo (compare com o seu {nome} e junte o que quiser)")
+    avisos = migrar_portas(origem, destino) + avisos_de_migracao(destino)
     gerar_catalogo(destino)
     sincronizar_skills(destino)
+    gerados, removidos, pulados = sincronizar_agentes(destino)
     print(f"Núcleo atualizado: {antes} → {depois}. Dados da empresa intactos.")
+    print(f"- Subagentes dos cargos ativos: {gerados} gerado(s) ou atualizado(s), {removidos} removido(s).")
+    for slug in pulados:
+        avisos.append(f".claude/agents/{slug}.md foi escrito à mão e não foi sobrescrito.")
     for aviso in avisos:
-        print(f"- Novo modelo disponível: {aviso}")
+        print(f"- Atenção: {aviso}")
     return 0
 
 
@@ -435,6 +594,10 @@ def cmd_sincronizar(a) -> int:
     destino = destino_de(a.pasta)
     criados, removidos = sincronizar_skills(destino)
     print(f"Atalhos de skills: {criados} criado(s), {removidos} removido(s).")
+    gerados, apagados, pulados = sincronizar_agentes(destino)
+    print(f"Subagentes dos cargos ativos: {gerados} gerado(s) ou atualizado(s), {apagados} removido(s).")
+    for slug in pulados:
+        print(f"- .claude/agents/{slug}.md foi escrito à mão e não foi sobrescrito.")
     return 0
 
 
@@ -448,6 +611,9 @@ def cmd_status(a) -> int:
     print(f"Nichos: {', '.join(nichos_instalados(destino)) or 'nenhum'}")
     print(f"Skills do núcleo: {', '.join(nucleo)}")
     print(f"Skills da empresa: {', '.join(empresa) or 'nenhuma ainda'}")
+    pasta_ag = destino / ".claude" / "agents"
+    subagentes = sorted(p.stem for p in pasta_ag.glob("*.md")) if pasta_ag.is_dir() else []
+    print(f"Subagentes: {', '.join(subagentes) or 'nenhum (rode sincronizar)'}")
     print(f"Entrevista feita: {'sim' if (destino / 'empresa' / '0-identidade.md').exists() else 'não'}")
     return 0
 

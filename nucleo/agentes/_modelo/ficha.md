@@ -8,6 +8,7 @@ comanda: []            # cargos que respondem a este agente
 alcada: 1              # 1 executor | 2 sênior ou diretor | 3 CEO
 status: disponivel     # ativo | disponivel | arquivado
 assinatura: "[Nome Sobrenome] - [SIGLA ou Cargo]:"   # começa toda fala (Artigo 11)
+ferramentas_claude: ""   # opcional: lista fechada do subagente (ex.: Read, Write, Edit, Skill). Vazio = as da sessão
 ativado_em: null
 ---
 
@@ -28,6 +29,9 @@ ativado_em: null
 ## Rotina
 - Todo dia: [ ]
 - Nos rituais: [ ]
+
+## Não faz (Artigo 13)
+- [o que parece ser deste cargo, mas é de outro, e de quem é]
 
 ## Ferramentas e skills
 - Ferramentas: só as da carteira do time (`organizacao/carteira-de-ferramentas.md`).

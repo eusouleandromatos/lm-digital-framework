@@ -81,3 +81,18 @@
 - Skill do mantenedor `ferramentas/criar-pacote`, no padrão Anthropic, com 2 casos de teste.
 - Primeiros nichos, em rascunho: `gestao-condominial` e `advocacia-trabalhista`. As regras da profissão ainda estão marcadas
   como "a pesquisar com fonte".
+
+## 2026-11-27 · Versão 1.3.0 · Cada um no seu cargo
+
+- **Decisão do Fundador:** nenhum agente faz o que não é do cargo dele. Motivo: na instalação real, a CEO desenhou o
+  wireframe no Figma e codou a tela do CRM, trabalho do web design sênior e do tech lead.
+- **Causa:** a ficha da CEO dizia "enquanto um diretor não está ativo, responde pela alçada dele", lido como licença
+  para executar. Agora ela decide no lugar do cargo vago, mas não executa.
+- **Constituição, Artigo 13:** quem comanda não executa; a execução roda no subagente do cargo; a ferramenta acompanha
+  o cargo; cargo vago espera o aprovado; pedido fora do cargo volta; só o Fundador abre exceção.
+- **Subagentes de verdade:** `lmdf.py sincronizar` gera `.claude/agents/<slug>.md` para cada agente ativo (menos a CEO,
+  que é a sessão principal), a partir da ficha. Campo opcional `ferramentas_claude` na ficha fecha a lista de ferramentas.
+- **Instruções da CEO no núcleo:** `.lmdf/instrucoes-da-ceo.md`, importado pelo `CLAUDE.md`. As próximas atualizações
+  chegam sozinhas; o `CLAUDE.md` da empresa fica só com as "Regras desta empresa".
+- **Migração:** o `atualizar` gera `CLAUDE.md.novo` e `AGENTS.md.novo` com o modelo novo e as regras próprias da
+  empresa já copiadas, e avisa das linhas antigas que contradizem o Artigo 13 nas fichas e nas alçadas.

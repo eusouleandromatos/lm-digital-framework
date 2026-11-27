@@ -4,8 +4,8 @@ description: Entrevista o Fundador para conhecer a empresa e montá-la do zero n
 metadata:
   dono: CEO
   area: Diretoria
-  versao: "1.1"
-  verificado_em: "2026-11-26"
+  versao: "1.2"
+  verificado_em: "2026-11-27"
   ferramentas: arquivos do repositório; busca na web e leitura de páginas públicas
 ---
 
@@ -78,7 +78,8 @@ que falta e diga isso ao Fundador: "Já tenho os blocos 1 e 2. Vamos ao 3."
    do gargalo (bloco 4) e do que mais toma o tempo do Fundador (bloco 3). Use `references/primeira-diretoria.md`
    e o formato de `assets/proposta-de-diretoria.md`. Propor poucos cargos é de propósito: cada cargo ativo custa
    atenção e tokens, e o time cresce quando houver trabalho real.
-6. **Espere o "aprovado".** Ativar cargo é decisão do Fundador (Artigo 1). Com o aprovado, a CHRO cria as fichas.
+6. **Espere o "aprovado".** Ativar cargo é decisão do Fundador (Artigo 1). Com o aprovado, a CHRO cria as fichas e roda
+   `python3 .lmdf/lmdf.py sincronizar`, que gera o subagente de cada cargo ativo (Artigo 13).
 7. **Registre** com a skill `registrar-memoria`: decisões, `memoria/estado.md` e o diário do dia.
 
 ## Formato da entrega final

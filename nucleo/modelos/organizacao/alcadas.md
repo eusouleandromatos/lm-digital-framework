@@ -14,4 +14,6 @@
 - Diretor que só repassa pedido não tem razão de existir: todo cargo ativo precisa de decisões próprias.
 - O parecer do CFO é obrigatório antes de qualquer decisão de dinheiro subir ao Fundador.
 - O parecer da CLO é obrigatório antes de contrato e de peça com risco jurídico subir ao Fundador.
-- Enquanto um diretor não estiver ativo, a CEO responde pela alçada dele e sobe ao Fundador o que for de dono.
+- Enquanto um diretor não estiver ativo, a CEO decide no lugar dele e sobe ao Fundador o que for de dono. Ela responde
+  pela decisão, nunca pela execução: o trabalho de um cargo vago espera o cargo ser ativado (Constituição, Artigo 13).
+- Quem tem alçada 2 ou 3 comanda e revisa; quem executa é o nível 1. Ninguém executa a entrega de outro cargo.

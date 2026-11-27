@@ -1,13 +1,13 @@
 # Arquitetura
 
-> Como o LM Digital Framework é montado e por quê. Versão 1.2.0.
+> Como o LM Digital Framework é montado e por quê. Versão 1.3.0.
 
 ## Produto e instalação
 
 | Onde | O que fica | Quem muda |
 |---|---|---|
 | **Repositório** (GitHub) | `lmdf.py`, `nucleo/`, `areas/`, `nichos/`, `ferramentas/`, `docs/` | Só a LM Digital Makers |
-| **Instalação** · `.lmdf/` | Cópia do núcleo, das áreas que a empresa manteve, do índice de nichos e do nicho dela | A atualização troca a pasta inteira |
+| **Instalação** · `.lmdf/` | Cópia do núcleo (Constituição, instruções da CEO, skills, modelos de agente), das áreas que a empresa manteve, do índice de nichos e do nicho dela | A atualização troca a pasta inteira |
 | **Instalação** · resto da pasta | `empresa/`, `memoria/`, `conhecimento/`, `aprendizado/`, `agentes/`, `organizacao/`, `skills/` | A empresa. A atualização nunca mexe |
 
 ```
@@ -45,7 +45,7 @@ atualizar o núcleo quando sair versão nova (os dados ficam intactos)
 |---|---|---|
 | **Leis** | Uma Constituição curta que vence qualquer outro arquivo, com as emendas da empresa por cima | `.lmdf/CONSTITUICAO.md` + `organizacao/emendas.md` |
 | **Empresa em camadas** | A empresa descrita em 5 camadas, da identidade à operação, cada uma com prazo de revisão | `empresa/` |
-| **Agentes em quatro arquivos** | Ficha, identidade, memória e conhecimento, ativados sempre na mesma ordem | `agentes/<cargo>/` |
+| **Agentes em quatro arquivos** | Ficha, identidade, memória e conhecimento, ativados sempre na mesma ordem. Cada agente ativo vira um subagente gerado da ficha, e só ele faz o trabalho do cargo (Artigo 13) | `agentes/<cargo>/` + `.claude/agents/` |
 | **Conhecimento com fonte** | Notas com fonte, data, confiança e prazo de revisão, listadas num índice | `conhecimento/` |
 | **Memória escrita** | Estado, decisões, diário e regras aprendidas, escritos no mesmo turno e nunca apagados | `memoria/` + `aprendizado/` |
 
