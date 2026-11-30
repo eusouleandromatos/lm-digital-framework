@@ -182,3 +182,11 @@ Melhorias vindas da análise da primeira instalação real (AgentIA, 1,5 dia de 
 
 - Os bots chamam `"${ORCA_CLI_COMMAND:-orca}" bot google-setup ...`; o padrão da 1.6.4 exigia `orca bot` e deixava
   passar. Agora a trava olha o subcomando (`bot google-setup`, `bot tools add`...), qualquer que seja o executável.
+
+## 2026-11-30 · Versão 1.7.0 · Um bot por diretoria, do organograma
+
+- **Pergunta do Fundador:** "E os outros bots? de design por exemplo? cadê o organograma funcionando?"
+- O adaptador monta os bots sozinho a partir do `reporta_a` das fichas: cada diretor (quem responde à CEO) ganha um
+  bot com o primeiro nome dele, e o time entra no bot do chefe. O design (diretor de arte) fica no bot do Marketing.
+  `bot_orca` na ficha continua mandando, quando preenchido.
+- `preparar` gera também `integracoes/orca/ORGANOGRAMA.md`: a árvore da empresa com o bot e o subagente de cada cargo.

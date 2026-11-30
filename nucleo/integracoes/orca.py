@@ -102,15 +102,76 @@ def agentes_ativos() -> dict[str, dict]:
     return ativos
 
 
+import unicodedata
+
+
+def _chave(texto: str) -> str:
+    sem_acento = unicodedata.normalize("NFKD", texto or "").encode("ascii", "ignore").decode()
+    return sem_acento.strip().lower()
+
+
+def chefe_de(d: dict, ativos: dict[str, dict]) -> str | None:
+    """Slug do chefe direto, achado pelo `reporta_a` da ficha (slug, sigla ou cargo). None = topo (Fundador)."""
+    alvo = _chave(d.get("reporta_a", ""))
+    for slug, outro in ativos.items():
+        if slug != d["slug"] and alvo in (_chave(slug), _chave(outro.get("sigla", "")), _chave(outro.get("cargo", ""))):
+            return slug
+    return None
+
+
+def bot_do_agente(d: dict, ativos: dict[str, dict], visto: set | None = None) -> str:
+    """Um bot por diretoria, montado do organograma:
+    - a ficha manda, se tiver `bot_orca`;
+    - quem responde direto à CEO (um diretor) ganha um bot com o primeiro nome dele;
+    - o resto entra no bot do chefe;
+    - a CEO (topo) é `roberta` por padrão, ou o primeiro nome dela."""
+    if d.get("bot_orca"):
+        return d["bot_orca"]
+    chefe = chefe_de(d, ativos)
+    primeiro_nome = _chave((d.get("nome") or d["slug"]).split()[0])
+    if chefe is None or chefe == "ceo" and d["slug"] != "ceo" and int(d.get("alcada", "1") or 1) >= 2 \
+            and _chave(ativos[chefe].get("sigla", "")) == "ceo":
+        return primeiro_nome
+    visto = (visto or set()) | {d["slug"]}
+    if chefe in visto:
+        return primeiro_nome
+    return bot_do_agente(ativos[chefe], ativos, visto)
+
+
 def bots_planejados(ativos: dict[str, dict]) -> dict[str, list[dict]]:
-    """bot -> agentes que ele representa, o de maior alçada primeiro."""
+    """bot -> agentes que ele representa: o diretor primeiro, depois o time por alçada."""
     bots: dict[str, list[dict]] = {}
     for d in ativos.values():
-        if d.get("bot_orca"):
-            bots.setdefault(d["bot_orca"], []).append(d)
+        bots.setdefault(bot_do_agente(d, ativos), []).append(d)
+    def ordem(d: dict) -> tuple:
+        chefe = chefe_de(d, ativos)
+        diretor = chefe is None or _chave(ativos.get(chefe, {}).get("sigla", "")) == "ceo"
+        return (0 if diretor else 1, -int(d.get("alcada", "1") or 1))
     for lista in bots.values():
-        lista.sort(key=lambda d: -int(d.get("alcada", "1") or 1))
+        lista.sort(key=ordem)
     return bots
+
+
+def organograma_md(ativos: dict[str, dict], bots: dict[str, list[dict]]) -> str:
+    bot_de = {a["slug"]: b for b, lista in bots.items() for a in lista}
+    filhos: dict[str | None, list[str]] = {}
+    for slug, d in ativos.items():
+        filhos.setdefault(chefe_de(d, ativos), []).append(slug)
+    linhas = ["# Organograma em funcionamento", "",
+              f"{MARCA}. Refeito por `python3 .lmdf/integracoes/orca.py preparar`. -->", "",
+              "Cada diretoria tem um bot no Orca (a recepção dela). O trabalho de cada cargo roda no subagente dele, na pasta",
+              "da empresa (`.claude/agents/<slug>.md`). Pedido desce pela hierarquia; entrega sobe.", "", "```",
+              "Fundador e Presidente"]
+    def desce(slug: str, nivel: int) -> None:
+        d = ativos[slug]
+        titulo = d.get("sigla") or d.get("cargo", "")
+        linhas.append(f"{'    ' * nivel}└─ {d.get('nome')} · {titulo} · bot:{bot_de.get(slug)} · subagente:{slug}")
+        for f in sorted(filhos.get(slug, []), key=lambda s: -int(ativos[s].get("alcada", "1") or 1)):
+            desce(f, nivel + 1)
+    for raiz in sorted(filhos.get(None, [])):
+        desce(raiz, 1)
+    linhas += ["```", ""]
+    return "\n".join(linhas)
 
 
 def rotinas_planejadas() -> list[dict]:
@@ -302,6 +363,7 @@ def cmd_preparar(a) -> int:
         (SAIDA / "bots" / bot).mkdir(parents=True, exist_ok=True)
         (SAIDA / "bots" / bot / "SOUL.md").write_text(alma_do_bot(bot, lista, bots), encoding="utf-8")
     (SAIDA / "PLANO.md").write_text(plano_md(bots, rotinas, ativos, a.fuso), encoding="utf-8")
+    (SAIDA / "ORGANOGRAMA.md").write_text(organograma_md(ativos, bots), encoding="utf-8")
     print(f"Gerado em integracoes/orca/: {len(bots)} alma(s) de bot e o plano de {len(rotinas)} automação(ões).")
     return 0
 
