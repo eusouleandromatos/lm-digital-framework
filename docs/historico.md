@@ -128,3 +128,10 @@ Melhorias vindas da análise da primeira instalação real (AgentIA, 1,5 dia de 
 - `.lmdf/integracoes/orca.py`: `preparar` (almas e plano em `integracoes/orca/`), `estado`, `automacoes --criar`
   (sempre desligadas, para não rodar em dobro com outro agendador) e `alma --bot X --instalar`.
 - Campos novos e opcionais: `bot_orca` na ficha; `orca_agenda`, `orca_agente` e `orca_precheck` na rotina.
+
+## 2026-11-30 · Versão 1.5.1 · Primeiro bot no Orca
+
+- Testado na AgentIA: o primeiro bot nasce pela tela "Novo bot" do Orca; `orca bot create --offer` só roda de dentro do
+  chat de um bot, e foi assim que o segundo nasceu (cartão no chat da Roberta, Fundador clicou em Create bot).
+- Bot só aceita mensagem do tipo handoff, question ou status (dispatch é recusado).
+- O bot roberta leu os pedidos da empresa a partir da pasta dele e confirmou que abre agente na pasta da empresa.

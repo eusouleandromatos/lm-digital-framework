@@ -238,8 +238,14 @@ def plano_md(bots: dict[str, list[dict]], rotinas: list[dict], ativos: dict[str,
                       + f" | `integracoes/orca/bots/{bot}/SOUL.md` |")
     if not bots:
         linhas.append("| — | Nenhuma ficha tem `bot_orca` | |")
-    linhas += ["", "Criar um bot: no Orca, crie o bot com o nome da tabela e cole como propósito a primeira linha da alma.",
-               "Depois rode `python3 .lmdf/integracoes/orca.py alma --bot <nome> --instalar`.", "",
+    linhas += ["", "Criar os bots (o comando `orca bot create` só funciona de dentro do chat de um bot):",
+               "1. O primeiro bot nasce na tela do Orca: Bots → Novo bot, com o nome da tabela e, em Identidade,",
+               "   uma frase dizendo quem é e onde a empresa mora.",
+               "2. Os outros, peça ao primeiro bot: `orca bot create --offer --name <nome> --purpose \"...\"`. Ele mostra um",
+               "   cartão no chat dele, e o Fundador clica em Create bot.",
+               "3. Logo depois de criar cada um, antes de conversar com ele:",
+               "   `python3 .lmdf/integracoes/orca.py alma --bot <nome> --instalar`.",
+               "Para mandar trabalho a um bot: `orca orchestration send --to bot:<nome> --type handoff|question|status`.", "",
                "## Automações (rotinas da empresa)", "",
                f"Rodam o Claude na pasta da empresa, fuso {fuso}. São criadas **desligadas**: ligue no Orca só depois de",
                "desligar a mesma rotina em qualquer outro agendador.", "",
