@@ -361,6 +361,20 @@ def cmd_alma(a) -> int:
         print("A alma escrita pelo Orca foi guardada em SOUL.md.original.")
     shutil.copy2(gerada, alvo)
     print(f"Alma instalada em {alvo}")
+    # O modelo do bot: o do cargo de maior alçada que ele representa. Fica em .claude/settings.json da casa do bot,
+    # um arquivo que o Orca não reescreve (ele só reescreve AGENTS.md, CLAUDE.md e bot.json).
+    lista = bots_planejados(agentes_ativos()).get(a.bot, [])
+    if lista:
+        modelo = modelo_da_rotina({"orca_agente": lista[0]["slug"]}, {lista[0]["slug"]: lista[0]})
+        cfg = destino / ".claude" / "settings.json"
+        dados = json.loads(cfg.read_text(encoding="utf-8")) if cfg.exists() else {}
+        if modelo:
+            dados["model"] = modelo
+        else:
+            dados.pop("model", None)
+        cfg.parent.mkdir(parents=True, exist_ok=True)
+        cfg.write_text(json.dumps(dados, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        print(f"Modelo do bot: {modelo or 'o padrão do Orca'} ({cfg})")
     return 0
 
 

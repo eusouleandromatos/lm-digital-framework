@@ -145,3 +145,8 @@ Melhorias vindas da análise da primeira instalação real (AgentIA, 1,5 dia de 
 - Instalação nova já sai com `"model": "fable"` em `.claude/settings.json` (a sessão principal é a CEO).
 - Orca: cada automação roda no modelo de quem executa a rotina (`--extra-agent-args=--model ...`), e
   `orca.py modelos` ajusta as automações que já existem.
+
+## 2026-11-30 · Versão 1.6.1 · Modelo dos bots
+
+- `orca.py alma --instalar` grava também o modelo do bot em `~/.orca/bots/<bot>/.claude/settings.json` (o do cargo de
+  maior alçada que ele representa), um arquivo que o Orca não reescreve.
