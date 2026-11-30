@@ -562,6 +562,8 @@ def cmd_instalar(a) -> int:
     # núcleo (o que a atualização troca)
     trocar(nucleo / "CONSTITUICAO.md", destino / ".lmdf" / "CONSTITUICAO.md")
     trocar(nucleo / "instrucoes-da-ceo.md", destino / ".lmdf" / "instrucoes-da-ceo.md")
+    if (nucleo / "integracoes").is_dir():
+        trocar(nucleo / "integracoes", destino / ".lmdf" / "integracoes")
     trocar(nucleo / "agentes", destino / ".lmdf" / "agentes-modelo")
     trocar(nucleo / "skills", destino / ".lmdf" / "skills")
     trocar(origem / "areas", destino / ".lmdf" / "areas")
@@ -613,6 +615,8 @@ def cmd_atualizar(a) -> int:
                     f"Rode primeiro: git -C {origem} pull")
     trocar(origem / "nucleo" / "CONSTITUICAO.md", destino / ".lmdf" / "CONSTITUICAO.md")
     trocar(origem / "nucleo" / "instrucoes-da-ceo.md", destino / ".lmdf" / "instrucoes-da-ceo.md")
+    if (origem / "nucleo" / "integracoes").is_dir():
+        trocar(origem / "nucleo" / "integracoes", destino / ".lmdf" / "integracoes")
     trocar(origem / "nucleo" / "agentes", destino / ".lmdf" / "agentes-modelo")
     trocar(origem / "nucleo" / "skills", destino / ".lmdf" / "skills")
     trocar(origem / "lmdf.py", destino / ".lmdf" / "lmdf.py")

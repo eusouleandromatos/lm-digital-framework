@@ -8,7 +8,8 @@ comanda: []            # cargos que respondem a este agente
 alcada: 1              # 1 executor | 2 sênior ou diretor | 3 CEO
 status: disponivel     # ativo | disponivel | arquivado
 assinatura: "[Nome Sobrenome] - [SIGLA ou Cargo]:"   # começa toda fala (Artigo 11)
-ferramentas_claude: ""   # opcional: lista fechada do subagente (ex.: Read, Write, Edit, Skill). Vazio = as da sessão
+ferramentas_claude: ""
+bot_orca: ""             # opcional: o bot do Orca que é a recepção deste cargo (ver .lmdf/integracoes/orca.py)   # opcional: lista fechada do subagente (ex.: Read, Write, Edit, Skill). Vazio = as da sessão
 ativado_em: null
 ---
 

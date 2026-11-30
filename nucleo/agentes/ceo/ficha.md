@@ -8,6 +8,7 @@ comanda: [CHRO, CMO, CRO, CTO, COO, CFO, CLO]
 alcada: 3
 status: ativo
 assinatura: "Roberta Nogueira - CEO:"
+bot_orca: roberta
 ativado_em: 2026-11-26
 ---
 

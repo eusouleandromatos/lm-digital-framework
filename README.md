@@ -42,6 +42,8 @@ não servem (com o seu aprovado) e propõe os primeiros cargos. A partir daí o 
 | `python3 .lmdf/lmdf.py nichos --adicionar SLUG` | Baixa o pacote de um nicho (ex.: `gestao-condominial`) |
 | `python3 .lmdf/lmdf.py pedidos` | Pedidos abertos (`novo`, `mudar`, `--todos`) |
 | `python3 .lmdf/lmdf.py salvar -m "..."` | Guarda a empresa no git (um commit por etapa) |
+| `python3 .lmdf/integracoes/orca.py preparar` | Gera as almas dos bots do Orca e o plano das automações (`integracoes/orca/`) |
+| `python3 .lmdf/integracoes/orca.py automacoes --criar` | Cria no Orca, desligadas, as automações das rotinas com `orca_agenda` |
 | `python3 .lmdf/lmdf.py sincronizar` | Liga as skills novas e gera os subagentes dos cargos ativos (`.claude/agents/`) |
 | `python3 .lmdf/lmdf.py atualizar` | Atualiza o framework sem tocar nos dados da empresa (rode `git pull` em `~/.lmdf-fonte` antes) |
 

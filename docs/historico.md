@@ -116,3 +116,15 @@ Melhorias vindas da análise da primeira instalação real (AgentIA, 1,5 dia de 
 - Caso de teste novo `decisao-nova-substitui-antiga` (registrar-memoria 1.2): versão nova 3/3; a 1.1 riscou a antiga mas
   deixou a decisão nova só dentro da linha riscada, sem linha ativa.
 - Fica para uma versão própria: o escritório virtual, o ponto e o CRM como pacote opcional.
+
+## 2026-11-30 · Versão 1.5.0 · Adaptador para o Orca
+
+- **Decisão do Fundador:** usar o framework dentro do Orca, com bots, e deixar isso pronto para qualquer instalação.
+- **Desenho:** a empresa continua morando na pasta da instalação. Bot do Orca é a recepção de um cargo (conversa,
+  e-mail, agenda, webhooks) e manda o trabalho para a pasta da empresa (`orca agent launch` ou outro bot). As rotinas
+  rodam como automações do projeto, com o Claude dentro da pasta, carregando `CLAUDE.md` e subagentes. Motivo: um bot
+  roda na pasta dele (`~/.orca/bots/<nome>`) e não carregaria a Constituição nem os subagentes; um bot por cargo
+  espalharia a memória da empresa.
+- `.lmdf/integracoes/orca.py`: `preparar` (almas e plano em `integracoes/orca/`), `estado`, `automacoes --criar`
+  (sempre desligadas, para não rodar em dobro com outro agendador) e `alma --bot X --instalar`.
+- Campos novos e opcionais: `bot_orca` na ficha; `orca_agenda`, `orca_agente` e `orca_precheck` na rotina.
