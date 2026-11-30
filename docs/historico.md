@@ -166,3 +166,14 @@ Melhorias vindas da análise da primeira instalação real (AgentIA, 1,5 dia de 
   comandos de configuração (`orca bot google-setup`, `tools add/rm/connect`, `composio`, `plugin`, `webhooks`,
   `gcloud`, `claude mcp`). A alma e os subagentes dizem a regra por escrito.
 - DevOps do pacote de Tecnologia passa a citar integrações e acessos.
+
+## 2026-11-30 · Versão 1.6.4 · A trava que funciona
+
+- **Correção da 1.6.3:** os bots do Orca rodam com as permissões liberadas e não leem o `.claude/settings.json` da
+  casa deles. O "negar" e o `model` gravados lá não valiam (conferido nos registros: os dois bots rodaram no Opus).
+- **Trava de verdade:** `trava_ti.py`, um gancho PreToolUse instalado em `~/.claude/settings.json` por
+  `orca.py trava --instalar`. Na casa de um bot sem o marcador `.lmdf-ti`, ele barra google-setup, tools, composio,
+  plugin, webhooks, gcloud e claude mcp. Fora das casas dos bots, não faz nada.
+- O bot do TI recebe o marcador `.lmdf-ti` no `alma --instalar`.
+- O subagente do TI não recebe mais "não configure": recebe a regra do TI.
+- **Modelo dos bots:** escolhido no seletor "Modelo" do chat de cada bot, no Orca (o arquivo da casa não vale).

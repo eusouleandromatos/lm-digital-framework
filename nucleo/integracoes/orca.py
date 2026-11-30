@@ -366,6 +366,36 @@ def cmd_modelos(a) -> int:
     return 0
 
 
+def cmd_trava(a) -> int:
+    """Instala (ou mostra) o gancho que barra configuração nos bots que não são do TI.
+    Fica em ~/.claude/settings.json porque os bots do Orca rodam com as permissões liberadas e não leem
+    o settings.json da casa deles; ganchos do usuário eles rodam."""
+    script = RAIZ / ".lmdf" / "integracoes" / "trava_ti.py"
+    comando = f'python3 "{script}"'
+    cfg = Path.home() / ".claude" / "settings.json"
+    dados = json.loads(cfg.read_text(encoding="utf-8")) if cfg.exists() else {}
+    pre = dados.setdefault("hooks", {}).setdefault("PreToolUse", [])
+    ja = any("trava_ti.py" in h.get("command", "") for e in pre for h in e.get("hooks", []))
+    if not a.instalar:
+        print(f"Trava {'instalada' if ja else 'NÃO instalada'} em {cfg}")
+        return 0
+    if ja:
+        for e in pre:
+            for h in e.get("hooks", []):
+                if "trava_ti.py" in h.get("command", ""):
+                    h["command"] = comando
+    else:
+        pre.append({"matcher": "Bash", "hooks": [{"type": "command", "command": comando, "timeout": 10}]})
+    copia = cfg.with_name("settings.json.antes-lmdf-trava")
+    if cfg.exists() and not copia.exists():
+        shutil.copy2(cfg, copia)
+    tmp = cfg.with_suffix(".tmp")
+    tmp.write_text(json.dumps(dados, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    os.replace(tmp, cfg)
+    print(f"Trava instalada em {cfg} (cópia do antes: {copia.name}). Vale a partir da próxima ação de cada bot.")
+    return 0
+
+
 def cmd_alma(a) -> int:
     gerada = SAIDA / "bots" / a.bot / "SOUL.md"
     if not gerada.exists():
@@ -407,6 +437,11 @@ def cmd_alma(a) -> int:
         cfg.parent.mkdir(parents=True, exist_ok=True)
         cfg.write_text(json.dumps(dados, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         print(f"Modelo do bot: {modelo or 'o padrão do Orca'} ({cfg})")
+        marcador = destino / ".lmdf-ti"
+        if bot_e_do_ti(lista):
+            marcador.write_text("Bot do TI: pode configurar ferramentas (Constituição, Artigo 13, item 6).\n", encoding="utf-8")
+        elif marcador.exists():
+            marcador.unlink()
         print("Configuração: " + ("liberada (bot do TI)" if bot_e_do_ti(lista) else "bloqueada (só o TI configura)"))
     return 0
 
@@ -418,11 +453,12 @@ def main() -> int:
     sub.add_parser("preparar")
     sub.add_parser("estado")
     sub.add_parser("modelos", help="ajusta o modelo das automações LMDF que já existem")
+    s = sub.add_parser("trava", help="gancho que barra configuração nos bots que não são do TI"); s.add_argument("--instalar", action="store_true")
     s = sub.add_parser("automacoes"); s.add_argument("--criar", action="store_true")
     s = sub.add_parser("alma"); s.add_argument("--bot", required=True); s.add_argument("--instalar", action="store_true")
     a = p.parse_args()
     return {"preparar": cmd_preparar, "estado": cmd_estado, "automacoes": cmd_automacoes, "alma": cmd_alma,
-            "modelos": cmd_modelos}[a.comando](a)
+            "modelos": cmd_modelos, "trava": cmd_trava}[a.comando](a)
 
 
 if __name__ == "__main__":

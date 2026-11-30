@@ -235,6 +235,12 @@ def texto_do_subagente(slug: str, ficha: Path) -> str:
     if ferramentas:
         topo.append(f"tools: {ferramentas}")
     topo.append("---")
+    if (d.get("area") or "").strip().lower() in ("tecnologia", "ti"):
+        regra_ti = ("- Você é do TI: configurar ferramenta, conector, credencial, MCP e nuvem é com você (Artigo 13, item 6).\n"
+                    "  Registre cada configuração em `organizacao/carteira-de-ferramentas.md` e nunca mostre segredo.")
+    else:
+        regra_ti = ("- Configurar ferramenta, conector, credencial, MCP ou nuvem é do TI (Artigo 13, item 6). Se faltar uma\n"
+                    "  ferramenta, não configure: diga no retorno o que falta, e a CEO pede ao TI.")
     corpo = f"""
 {MARCA_GERADO} a partir de agentes/{slug}/ficha.md. Não edite aqui: mude a ficha e rode o sincronizar. -->
 
@@ -257,8 +263,7 @@ Leia, nesta ordem (Constituição, Artigo 9):
 - Faça só o que está em "O que entrega" na sua ficha (Artigo 13). Se o pedido, inteiro ou em parte, é de outro cargo,
   não faça essa parte: diga no retorno de quem é.
 - Use só as ferramentas do seu time em `organizacao/carteira-de-ferramentas.md` e as skills da sua ficha.
-- Configurar ferramenta, conector, credencial, MCP ou nuvem é do TI (Artigo 13, item 6). Se faltar uma ferramenta,
-  não configure: diga no retorno o que falta, e a CEO pede ao TI.
+{regra_ti}
 - Nada sai da empresa (publicar, enviar, gastar, apagar) sem o aprovado do Fundador (Artigo 1), a não ser pelos
   atalhos aprovados em `organizacao/matriz-de-decisao.md` que têm você como executor: neles você faz sozinho, dentro
   do teto, e para na regra de parada. Fora dos atalhos, você prepara e quem aprova é ele.
