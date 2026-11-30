@@ -190,3 +190,11 @@ Melhorias vindas da análise da primeira instalação real (AgentIA, 1,5 dia de 
   bot com o primeiro nome dele, e o time entra no bot do chefe. O design (diretor de arte) fica no bot do Marketing.
   `bot_orca` na ficha continua mandando, quando preenchido.
 - `preparar` gera também `integracoes/orca/ORGANOGRAMA.md`: a árvore da empresa com o bot e o subagente de cada cargo.
+
+## 2026-11-30 · Versão 1.7.1 · Canal de alerta
+
+- **Decisão do Fundador:** os alertas e o resumo do dia chegam no chat da Roberta, que ele acompanha no Orca do celular.
+- Toda automação e todo bot que não é a CEO mandam alerta (só os casos da emenda) e o resumo do fim do dia ao bot da
+  CEO com `orca orchestration send --type status --subject "ALERTA: ..."`. A alma da CEO repassa ao Fundador em até
+  5 linhas e não manda mais nada sem ele pedir.
+- `orca.py modelos` refaz também o texto das automações que já existem.
