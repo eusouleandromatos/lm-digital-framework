@@ -191,6 +191,17 @@ def sincronizar_skills(destino: Path) -> tuple[int, int]:
 
 MARCA_GERADO = "<!-- gerado por .lmdf/lmdf.py sincronizar"
 
+# Modelo automático pela alçada: quem orquestra pensa mais; quem executa gasta menos.
+# A ficha pode trocar com `modelo:` (fable, opus, sonnet, haiku ou "herdar" para usar o da sessão).
+MODELO_POR_ALCADA = {"3": "fable", "2": "sonnet", "1": "sonnet"}
+
+
+def modelo_do_agente(dados: dict) -> str:
+    escolhido = (dados.get("modelo") or "").strip().lower()
+    if escolhido:
+        return "" if escolhido == "herdar" else escolhido
+    return MODELO_POR_ALCADA.get(str(dados.get("alcada", "1")).strip(), "sonnet")
+
 
 def _aspas(texto: str) -> str:
     return '"' + texto.replace("\\", "\\\\").replace('"', '\\"') + '"'
@@ -217,6 +228,9 @@ def texto_do_subagente(slug: str, ficha: Path) -> str:
                  f"Chame para todo trabalho deste cargo: {_resumo_entrega(ficha) or 'ver a ficha'} "
                  "Só este subagente faz esse trabalho (Constituição, Artigo 13).")
     topo = ["---", f"name: {slug}", f"description: {_aspas(descricao)}"]
+    modelo = modelo_do_agente(d)
+    if modelo:
+        topo.append(f"model: {modelo}")
     ferramentas = d.get("ferramentas_claude", "").strip("[] ")
     if ferramentas:
         topo.append(f"tools: {ferramentas}")

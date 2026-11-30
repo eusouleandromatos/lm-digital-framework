@@ -135,3 +135,13 @@ Melhorias vindas da análise da primeira instalação real (AgentIA, 1,5 dia de 
   chat de um bot, e foi assim que o segundo nasceu (cartão no chat da Roberta, Fundador clicou em Create bot).
 - Bot só aceita mensagem do tipo handoff, question ou status (dispatch é recusado).
 - O bot roberta leu os pedidos da empresa a partir da pasta dele e confirmou que abre agente na pasta da empresa.
+
+## 2026-11-30 · Versão 1.6.0 · Modelo por cargo
+
+- **Decisão do Fundador:** a CEO orquestra no Fable, e cada subagente roda num modelo escolhido sozinho, para não gastar
+  tokens à toa.
+- Modelo automático pela alçada: 3 (CEO) Fable; 2 (diretores) e 1 (executores) Sonnet. A ficha troca com `modelo:`
+  (fable, opus, sonnet, haiku ou herdar). O `sincronizar` grava o `model:` em cada subagente de `.claude/agents/`.
+- Instalação nova já sai com `"model": "fable"` em `.claude/settings.json` (a sessão principal é a CEO).
+- Orca: cada automação roda no modelo de quem executa a rotina (`--extra-agent-args=--model ...`), e
+  `orca.py modelos` ajusta as automações que já existem.

@@ -163,6 +163,18 @@ def bots_existentes() -> set[str]:
 
 # ---------------------------------------------------------------- textos gerados
 
+MODELO_POR_ALCADA = {"3": "fable", "2": "sonnet", "1": "sonnet"}
+
+
+def modelo_da_rotina(r: dict, ativos: dict[str, dict]) -> str:
+    """O modelo de quem roda a rotina: `modelo:` na ficha ou o automático pela alçada."""
+    agente = ativos.get(r.get("orca_agente") or "ceo", {})
+    escolhido = (agente.get("modelo") or "").strip().lower()
+    if escolhido:
+        return "" if escolhido == "herdar" else escolhido
+    return MODELO_POR_ALCADA.get(str(agente.get("alcada", "3")).strip(), "sonnet")
+
+
 def prompt_da_rotina(r: dict, ativos: dict[str, dict]) -> str:
     agente = ativos.get(r.get("orca_agente") or "ceo", {})
     quem = agente.get("assinatura") or r.get("dono") or "Roberta Nogueira - CEO:"
@@ -303,6 +315,9 @@ def cmd_automacoes(a) -> int:
         args = ["automations", "create", "--name", r["nome_orca"], "--trigger", r["orca_agenda"],
                 "--timezone", a.fuso, "--prompt", prompt_da_rotina(r, ativos), "--provider", "claude",
                 "--workspace", f"path:{RAIZ}", "--fresh-session", "--disabled"]
+        modelo = modelo_da_rotina(r, ativos)
+        if modelo:
+            args.append(f"--extra-agent-args=--model {modelo}")
         if r.get("orca_precheck"):
             args += ["--precheck", r["orca_precheck"]]
         if not a.criar:
@@ -313,6 +328,20 @@ def cmd_automacoes(a) -> int:
         print(f"- criada DESLIGADA: {r['nome_orca']} · {r['orca_agenda']} · id {ident}")
     if not a.criar:
         print("Para criar (desligadas): python3 .lmdf/integracoes/orca.py automacoes --criar")
+    return 0
+
+
+def cmd_modelos(a) -> int:
+    """Ajusta o modelo das automações LMDF que já existem (sem ligar nem desligar nenhuma)."""
+    ativos = agentes_ativos()
+    existentes = automacoes_existentes()
+    for r in rotinas_planejadas():
+        atual = existentes.get(r["nome_orca"])
+        if not atual:
+            continue
+        modelo = modelo_da_rotina(r, ativos)
+        orca("automations", "edit", atual["id"], f"--extra-agent-args=--model {modelo}" if modelo else "--extra-agent-args=")
+        print(f"- {r['nome_orca']}: modelo {modelo or 'da sessão'}")
     return 0
 
 
@@ -341,10 +370,12 @@ def main() -> int:
     sub = p.add_subparsers(dest="comando", required=True)
     sub.add_parser("preparar")
     sub.add_parser("estado")
+    sub.add_parser("modelos", help="ajusta o modelo das automações LMDF que já existem")
     s = sub.add_parser("automacoes"); s.add_argument("--criar", action="store_true")
     s = sub.add_parser("alma"); s.add_argument("--bot", required=True); s.add_argument("--instalar", action="store_true")
     a = p.parse_args()
-    return {"preparar": cmd_preparar, "estado": cmd_estado, "automacoes": cmd_automacoes, "alma": cmd_alma}[a.comando](a)
+    return {"preparar": cmd_preparar, "estado": cmd_estado, "automacoes": cmd_automacoes, "alma": cmd_alma,
+            "modelos": cmd_modelos}[a.comando](a)
 
 
 if __name__ == "__main__":
