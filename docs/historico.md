@@ -177,3 +177,8 @@ Melhorias vindas da análise da primeira instalação real (AgentIA, 1,5 dia de 
 - O bot do TI recebe o marcador `.lmdf-ti` no `alma --instalar`.
 - O subagente do TI não recebe mais "não configure": recebe a regra do TI.
 - **Modelo dos bots:** escolhido no seletor "Modelo" do chat de cada bot, no Orca (o arquivo da casa não vale).
+
+## 2026-11-30 · Versão 1.6.5 · Trava reconhece o jeito que o bot chama o Orca
+
+- Os bots chamam `"${ORCA_CLI_COMMAND:-orca}" bot google-setup ...`; o padrão da 1.6.4 exigia `orca bot` e deixava
+  passar. Agora a trava olha o subcomando (`bot google-setup`, `bot tools add`...), qualquer que seja o executável.

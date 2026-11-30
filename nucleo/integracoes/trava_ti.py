@@ -16,10 +16,10 @@ from pathlib import Path
 
 CASAS = Path.home() / ".orca" / "bots"
 PROIBIDOS = re.compile(
-    r"(^|[\s;&|(])("
-    r"orca\s+bot\s+google-setup|orca\s+bot\s+tools\s+(add|rm|connect)|orca\s+bot\s+composio|"
-    r"orca\s+plugin|orca\s+webhooks|gcloud|claude\s+mcp"
-    r")\b")
+    # O bot chama o Orca de várias formas ("orca", "${ORCA_CLI_COMMAND:-orca}", caminho completo), por isso o padrão
+    # olha o subcomando, e não o nome do executável.
+    r"\bbot\s+google-setup\b|\bbot\s+tools\s+(add|rm|connect)\b|\bbot\s+composio\b|"
+    r"\borca\S*\s+plugin\b|\borca\S*\s+webhooks\b|\bgcloud\b|\bclaude\s+mcp\b")
 
 
 def casa_do_bot(cwd: str) -> Path | None:
