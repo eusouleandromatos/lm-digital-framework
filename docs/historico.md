@@ -198,3 +198,11 @@ Melhorias vindas da análise da primeira instalação real (AgentIA, 1,5 dia de 
   CEO com `orca orchestration send --type status --subject "ALERTA: ..."`. A alma da CEO repassa ao Fundador em até
   5 linhas e não manda mais nada sem ele pedir.
 - `orca.py modelos` refaz também o texto das automações que já existem.
+
+## 2026-11-30 · Versão 1.7.2 · Rotina na mesma conversa
+
+- **Pedido do Fundador:** o ciclo comercial roda dentro de uma conversa só, sem abrir conversa nova a cada 30 minutos.
+  O Antigravity não permite (cada disparo abre uma conversa nova); o Orca permite (`--reuse-session`).
+- Campo `orca_sessao: continua` na rotina. Nesse modo o Orca não aceita modelo extra: vale o da sessão.
+- O texto das automações cuja rotina é de outro cargo diz que a conversa é da CEO e que ela chama o subagente dono da
+  rotina (Artigo 13), em vez de executar.

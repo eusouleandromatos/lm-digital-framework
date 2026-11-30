@@ -20,6 +20,7 @@ Campos que ligam a empresa ao Orca (todos opcionais):
     organizacao/rotinas/<r>.md      orca_agenda: "0 8 * * 1-5"     cron da automação (sem ele, a rotina não vai ao Orca)
                                     orca_agente: ceo               quem roda a rotina (padrão: ceo)
                                     orca_precheck: "comando"       só roda se o comando sair com 0
+                                    orca_sessao: continua          roda sempre na mesma conversa (padrão: nova)
 
 Só usa a biblioteca padrão. Nunca liga uma automação: ligar é decisão do Fundador, depois de desligar a
 mesma rotina em outro agendador (senão ela roda em dobro).
@@ -250,9 +251,18 @@ def canal_de_alerta(ativos: dict[str, dict]) -> str:
 
 
 def prompt_da_rotina(r: dict, ativos: dict[str, dict]) -> str:
-    agente = ativos.get(r.get("orca_agente") or "ceo", {})
+    slug = r.get("orca_agente") or "ceo"
+    agente = ativos.get(slug, {})
     quem = agente.get("assinatura") or r.get("dono") or "Roberta Nogueira - CEO:"
     rel = r["arquivo"].relative_to(RAIZ)
+    if slug != "ceo":
+        # A sessão da automação carrega o CLAUDE.md (a CEO). Ela não executa: chama o subagente dono da rotina.
+        return (f"Rotina agendada da empresa: {rel}. Esta conversa é da CEO, que não executa (Artigo 13): chame o "
+                f"subagente `{slug}` ({quem.rstrip(':')}, .claude/agents/{slug}.md) para fazer a rotina do começo ao fim, "
+                "e os outros subagentes que a rotina citar para os passos deles. Você só confere o retorno, registra e "
+                "segue as regras de organizacao/rotinas/README.md. Nada sai para fora sem o aprovado do Fundador, a não ser "
+                "pelos atalhos da matriz, dentro do teto. Ao terminar: pedidos que andaram (python3 .lmdf/lmdf.py pedidos) "
+                "e diário. " + canal_de_alerta(ativos))
     return (f"Rotina agendada da empresa. Siga {rel} do começo ao fim, falando como {quem.rstrip(':')}, "
             "pelas regras de organizacao/rotinas/README.md e da Constituição. Trabalho de outro cargo vai para o "
             "subagente dele (.claude/agents/), nunca é feito por quem não tem o cargo (Artigo 13). Nada sai para fora "
@@ -416,11 +426,12 @@ def cmd_automacoes(a) -> int:
         orca("repo", "add", "--path", str(RAIZ))
         print(f"Projeto adicionado ao Orca: {RAIZ}")
     for r in faltam:
+        continua = (r.get("orca_sessao") or "").strip().lower() == "continua"
         args = ["automations", "create", "--name", r["nome_orca"], "--trigger", r["orca_agenda"],
                 "--timezone", a.fuso, "--prompt", prompt_da_rotina(r, ativos), "--provider", "claude",
-                "--workspace", f"path:{RAIZ}", "--fresh-session", "--disabled"]
+                "--workspace", f"path:{RAIZ}", "--reuse-session" if continua else "--fresh-session", "--disabled"]
         modelo = modelo_da_rotina(r, ativos)
-        if modelo:
+        if modelo and not continua:  # o Orca não aceita modelo extra quando reaproveita a conversa
             args.append(f"--extra-agent-args=--model {modelo}")
         if r.get("orca_precheck"):
             args += ["--precheck", r["orca_precheck"]]
@@ -444,6 +455,10 @@ def cmd_modelos(a) -> int:
         if not atual:
             continue
         modelo = modelo_da_rotina(r, ativos)
+        if (r.get("orca_sessao") or "").strip().lower() == "continua":
+            orca("automations", "edit", atual["id"], "--prompt", prompt_da_rotina(r, ativos), "--reuse-session")
+            print(f"- {r['nome_orca']}: mesma conversa (modelo da sessão)")
+            continue
         orca("automations", "edit", atual["id"], "--prompt", prompt_da_rotina(r, ativos),
              f"--extra-agent-args=--model {modelo}" if modelo else "--extra-agent-args=")
         print(f"- {r['nome_orca']}: modelo {modelo or 'da sessão'}")
