@@ -156,3 +156,13 @@ Melhorias vindas da análise da primeira instalação real (AgentIA, 1,5 dia de 
 - O texto gerado dos subagentes e das almas dos bots dizia "nada sai sem o aprovado" sem citar os atalhos da matriz;
   um executor com atalho aprovado (ex.: publicar a pauta) hesitaria. Agora diz que o atalho vale dentro do teto e da
   regra de parada. Achado pela CHRO da AgentIA ao ativar o time de conteúdo.
+
+## 2026-11-30 · Versão 1.6.3 · Ferramenta é do TI
+
+- **Decisão do Fundador:** "ele é só o comercial, era pra galera de TI ta mexendo naquilo". O bot do Comercial,
+  ao receber um cartão de conexão do Google, entrou na configuração do Google Cloud (criou projeto, ativou APIs).
+- **Constituição, Artigo 13, item 6:** configurar conta, conector, credencial, MCP, nuvem e webhook é do TI.
+- **Trava técnica:** `orca.py alma --instalar` nega, no `.claude/settings.json` de todo bot que não é do TI, os
+  comandos de configuração (`orca bot google-setup`, `tools add/rm/connect`, `composio`, `plugin`, `webhooks`,
+  `gcloud`, `claude mcp`). A alma e os subagentes dizem a regra por escrito.
+- DevOps do pacote de Tecnologia passa a citar integrações e acessos.

@@ -21,4 +21,4 @@
 | Bianca Lopes | Web design sênior | Landing page, site institucional, design system web, efeitos e animação | disponível |
 | Lucas Ferreira | Tech lead | Front-end, back-end e banco de dados, app mobile, testes | disponível |
 | Ana Ribeiro | Qualidade (QA) | Testes e revisão | disponível |
-| Márcio Teixeira | DevOps | Publicação e infraestrutura | disponível |
+| Márcio Teixeira | DevOps | Publicação e infraestrutura; integrações e acessos (Google, conectores, MCP, webhooks, automações do Orca) | disponível |

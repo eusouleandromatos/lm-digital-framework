@@ -187,6 +187,17 @@ def prompt_da_rotina(r: dict, ativos: dict[str, dict]) -> str:
             "rode python3 .lmdf/lmdf.py salvar.")
 
 
+COMANDOS_DO_TI = [
+    "Bash(orca bot google-setup:*)", "Bash(orca bot tools add:*)", "Bash(orca bot tools rm:*)",
+    "Bash(orca bot tools connect:*)", "Bash(orca bot composio:*)", "Bash(orca plugin:*)",
+    "Bash(orca webhooks:*)", "Bash(gcloud:*)", "Bash(claude mcp:*)",
+]
+
+
+def bot_e_do_ti(agentes: list[dict]) -> bool:
+    return any((a.get("area") or "").strip().lower() in ("tecnologia", "ti") for a in agentes)
+
+
 def alma_do_bot(bot: str, agentes: list[dict], todos: dict[str, list[dict]]) -> str:
     chefe = agentes[0]
     nome, sigla, cargo = chefe.get("nome", bot), chefe.get("sigla", ""), chefe.get("cargo", "")
@@ -197,6 +208,14 @@ def alma_do_bot(bot: str, agentes: list[dict], todos: dict[str, list[dict]]) -> 
     outros = "\n".join(
         f"- `bot:{b}`: " + "; ".join(f"{a.get('nome')}, {a.get('cargo')}" for a in lista)
         for b, lista in sorted(todos.items()) if b != bot) or "- Nenhum ainda. O resto do time trabalha na pasta da empresa."
+    eh_ti = bot_e_do_ti(agentes)
+    regra_ti = ("Você é do TI: configurar conta, conector, credencial, MCP, projeto em nuvem e webhook é com você. "
+                "Registre cada configuração em `organizacao/carteira-de-ferramentas.md`."
+                if eh_ti else
+                "Você não configura nada: nem Google Cloud, nem conector, credencial, MCP, plugin ou webhook. "
+                "Se o Orca ou uma tarefa pedir configuração, pare e mande ao bot do TI (ou à CEO, se não houver TI) "
+                "com `orca orchestration send --type handoff`. Conectar sua conta a um serviço que o TI já configurou é "
+                "só um clique do Fundador no cartão.")
     entrega = " ".join(l.strip().lstrip("-*").strip() for l in secao(chefe["ficha"], "O que entrega").splitlines() if l.strip())
     return f"""# {nome} · {titulo}
 
@@ -223,6 +242,7 @@ Leia, na pasta da empresa, nesta ordem:
 - Toda fala começa com `{chefe.get("assinatura") or nome + " - " + (sigla or cargo) + ":"}` (Artigo 11). Quando trouxer a fala de outro agente, cada trecho começa com a assinatura dele.
 - **Cada um no seu cargo (Artigo 13).** Você só faz o que é dos cargos acima. O que é de outro cargo vai ao bot dele
   (`orca orchestration send --to bot:<nome> --type handoff`) ou, se ele não tiver bot, ao agente na pasta da empresa.
+- **Ferramenta é do TI (Artigo 13, item 6).** {regra_ti}
 - **O trabalho acontece na pasta da empresa.** Para executar (arquivo, CRM, script, peça), abra um agente lá, onde estão
   o `CLAUDE.md`, os subagentes de `.claude/agents/` e os scripts:
   `orca agent launch --agent claude --worktree path:{RAIZ} --prompt "<pedido com as palavras do Fundador>"`.
@@ -373,9 +393,21 @@ def cmd_alma(a) -> int:
             dados["model"] = modelo
         else:
             dados.pop("model", None)
+        # Trava técnica do Artigo 13, item 6: só o bot do TI roda comandos de configuração.
+        permissoes = dados.setdefault("permissions", {})
+        negar = [c for c in permissoes.get("deny", []) if c not in COMANDOS_DO_TI]
+        if not bot_e_do_ti(lista):
+            negar += COMANDOS_DO_TI
+        if negar:
+            permissoes["deny"] = negar
+        else:
+            permissoes.pop("deny", None)
+        if not permissoes:
+            dados.pop("permissions", None)
         cfg.parent.mkdir(parents=True, exist_ok=True)
         cfg.write_text(json.dumps(dados, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         print(f"Modelo do bot: {modelo or 'o padrão do Orca'} ({cfg})")
+        print("Configuração: " + ("liberada (bot do TI)" if bot_e_do_ti(lista) else "bloqueada (só o TI configura)"))
     return 0
 
 

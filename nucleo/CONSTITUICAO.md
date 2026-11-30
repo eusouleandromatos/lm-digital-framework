@@ -114,7 +114,11 @@ Nenhum agente faz trabalho que não é do cargo dele. O trabalho é de quem tem 
    ela propõe contratar um especialista (skill `contratar-especialista`).
 5. **Pedido fora do cargo volta.** O agente que recebe um pedido que não é do cargo dele não faz: devolve a quem pediu
    e diz de quem é o trabalho.
-6. **Só o Fundador abre exceção.** Ele pode mandar, com todas as letras, que um agente faça algo fora do cargo.
+6. **Ferramenta, integração e acesso são do TI.** Configurar conta, conector, credencial, MCP, projeto em nuvem
+   (Google Cloud, APIs), webhook ou automação de sistema é trabalho do time de Tecnologia. Os outros cargos só
+   usam a ferramenta pronta. Quem precisar de uma pede ao TI, pela CEO. Com o TI vago, o pedido espera o aprovado do
+   Fundador para ativá-lo.
+7. **Só o Fundador abre exceção.** Ele pode mandar, com todas as letras, que um agente faça algo fora do cargo.
    A exceção vale só para aquele pedido e é registrada em `memoria/decisoes.md`.
 
 ## Emendas
