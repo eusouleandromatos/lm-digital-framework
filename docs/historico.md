@@ -150,3 +150,9 @@ Melhorias vindas da análise da primeira instalação real (AgentIA, 1,5 dia de 
 
 - `orca.py alma --instalar` grava também o modelo do bot em `~/.orca/bots/<bot>/.claude/settings.json` (o do cargo de
   maior alçada que ele representa), um arquivo que o Orca não reescreve.
+
+## 2026-11-30 · Versão 1.6.2 · Atalhos valem nos subagentes
+
+- O texto gerado dos subagentes e das almas dos bots dizia "nada sai sem o aprovado" sem citar os atalhos da matriz;
+  um executor com atalho aprovado (ex.: publicar a pauta) hesitaria. Agora diz que o atalho vale dentro do teto e da
+  regra de parada. Achado pela CHRO da AgentIA ao ativar o time de conteúdo.
