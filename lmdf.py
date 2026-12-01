@@ -4,6 +4,7 @@
 Comandos:
     python3 lmdf.py instalar DESTINO          faz o cadastro rápido (4 perguntas) e instala numa pasta nova
     python3 lmdf.py instalar DESTINO --sim    instala aceitando as respostas padrão
+    python3 lmdf.py requisitos [--instalar]   confere (e instala) o que a máquina precisa: git, claude, gh, yt-dlp, whisper...
     python3 .lmdf/lmdf.py atualizar           troca só o núcleo (.lmdf/); nunca mexe nos dados da empresa
     python3 .lmdf/lmdf.py areas               lista as áreas instaladas e as disponíveis
     python3 .lmdf/lmdf.py areas --manter marketing,financas            mostra o que sairia
@@ -572,11 +573,88 @@ A entrevista inicial confirma estes dados e não pergunta de novo o que já est�
         organograma.write_text(texto.replace('"[preenchido na entrevista inicial]"', f'"{r["fundador"]}"'), encoding="utf-8")
 
 
+# ---------------------------------------------------------------- requisitos
+
+# (comando, para que serve, obrigatório?, como instalar no Mac, como instalar no Linux)
+REQUISITOS = [
+    ("git", "guardar a empresa (lmdf.py salvar) e atualizar o framework", True, "xcode-select --install  ou  brew install git", "sudo apt install git"),
+    ("claude", "o Claude Code, onde o time trabalha", True, "curl -fsSL https://claude.ai/install.sh | bash", "curl -fsSL https://claude.ai/install.sh | bash"),
+    ("gh", "baixar e atualizar o framework pelo GitHub (acesso por convite)", True, "brew install gh", "sudo apt install gh"),
+    ("yt-dlp", "skill metodo: buscar vídeos e legendas no YouTube", False, "brew install yt-dlp", "pipx install yt-dlp  ou  sudo apt install yt-dlp"),
+    ("ffmpeg", "áudio dos vídeos para transcrever (yt-dlp e whisper precisam)", False, "brew install ffmpeg", "sudo apt install ffmpeg"),
+    ("whisper", "skill metodo: transcrever vídeo sem legenda", False, "pipx install openai-whisper", "pipx install openai-whisper"),
+    ("pdftotext", "skill metodo: ler PDF", False, "brew install poppler", "sudo apt install poppler-utils"),
+]
+
+
+def verificar_requisitos(mostrar: bool = True) -> list[tuple]:
+    """Confere o que a máquina tem. Devolve a lista do que falta: (comando, para_que, obrigatorio, como_instalar)."""
+    mac = sys.platform == "darwin"
+    faltam = []
+    linhas = []
+    v = sys.version_info
+    linhas.append(("ok" if v >= (3, 10) else "FALTA", "python3", f"{v.major}.{v.minor}", "o instalador e os scripts (precisa 3.10 ou mais)"))
+    if v < (3, 10):
+        faltam.append(("python3", "o instalador e os scripts", True, "brew install python" if mac else "sudo apt install python3"))
+    for cmd, para_que, obrig, mac_cmd, linux_cmd in REQUISITOS:
+        tem = shutil.which(cmd) is not None
+        linhas.append(("ok" if tem else ("FALTA" if obrig else "opcional"), cmd, "", para_que))
+        if not tem:
+            faltam.append((cmd, para_que, obrig, mac_cmd if mac else linux_cmd))
+    if mostrar:
+        print("Requisitos desta máquina:")
+        for estado, cmd, versao, para_que in linhas:
+            marca = {"ok": "  ok     ", "FALTA": "  FALTA  ", "opcional": "  falta  "}[estado]
+            print(f"{marca}{cmd:<10} {versao:<6} {para_que}{'' if estado != 'opcional' else ' (opcional)'}")
+        if faltam:
+            print("Como instalar o que falta:")
+            for cmd, _, obrig, como in faltam:
+                print(f"  {cmd}{'' if obrig else ' (opcional)'}: {como}")
+            if mac and not shutil.which("brew"):
+                print("  (o brew é o instalador do Mac: https://brew.sh)")
+    return faltam
+
+
+def instalar_requisitos(faltam: list[tuple]) -> None:
+    """Instala o que falta pelo brew (Mac) ou pipx, um por vez, mostrando o comando. Só roda quando o Fundador pediu."""
+    import subprocess
+    for cmd, _, _, como in faltam:
+        comando = como.split("  ou  ")[0].strip()
+        if comando.startswith("curl") or comando.startswith("xcode-select"):
+            print(f"- {cmd}: rode você mesmo: {comando}")
+            continue
+        print(f"- {cmd}: {comando}")
+        r = subprocess.run(comando, shell=True)
+        print(f"  {'instalado' if r.returncode == 0 and shutil.which(cmd) else 'não instalou; rode à mão: ' + comando}")
+
+
+def cmd_requisitos(a) -> int:
+    faltam = verificar_requisitos()
+    if a.instalar and faltam:
+        instalar_requisitos(faltam)
+        print()
+        faltam = verificar_requisitos()
+    return 1 if any(obrig for _, _, obrig, _ in faltam) else 0
+
+
 def cmd_instalar(a) -> int:
     destino = Path(a.destino).expanduser().resolve()
     origem = origem_de(destino)
     if (destino / ".lmdf").exists():
         return erro(f"{destino} já tem uma instalação. Use: python3 {destino}/.lmdf/lmdf.py atualizar")
+    faltam = verificar_requisitos()
+    obrigatorios = [f for f in faltam if f[2]]
+    if obrigatorios and not a.sim:
+        resposta = perguntar("Faltam itens obrigatórios. Instalar agora o que der pelo brew/pipx? (s/n)", "s", False)
+        if resposta.lower().startswith("s"):
+            instalar_requisitos(faltam)
+            faltam = verificar_requisitos(mostrar=False)
+            obrigatorios = [f for f in faltam if f[2]]
+    if obrigatorios:
+        return erro("instale o que está marcado como FALTA e rode o instalar de novo (ou `python3 lmdf.py requisitos --instalar`).")
+    if faltam:
+        print("Itens opcionais faltando: a skill `metodo` avisa quando precisar deles. Depois: python3 .lmdf/lmdf.py requisitos --instalar")
+    print()
     respostas = cadastro_rapido(a.sim)
     destino.mkdir(parents=True, exist_ok=True)
     nucleo, modelos = origem / "nucleo", origem / "nucleo" / "modelos"
@@ -834,6 +912,8 @@ def main() -> int:
         s = sub.add_parser(nome); s.add_argument("--pasta")
     s = sub.add_parser("atualizar"); s.add_argument("--pasta")
     s.add_argument("--aplicar-ajustes", action="store_true", help="troca as linhas antigas que contradizem a Constituição")
+    s = sub.add_parser("requisitos", help="confere o que a máquina precisa ter (git, claude, gh, yt-dlp...)")
+    s.add_argument("--instalar", action="store_true", help="instala o que falta pelo brew ou pipx")
     s = sub.add_parser("salvar", help="guarda a empresa no git (um commit)"); s.add_argument("--pasta")
     s.add_argument("-m", "--mensagem")
     s = sub.add_parser("pedidos", help="lista oficial de pedidos: novo, mudar, listar")
@@ -848,7 +928,7 @@ def main() -> int:
     return {"instalar": cmd_instalar, "atualizar": cmd_atualizar, "areas": cmd_areas,
             "sincronizar": cmd_sincronizar, "status": cmd_status,
             "nichos": cmd_nichos, "verificar-pacotes": cmd_verificar_pacotes,
-            "salvar": cmd_salvar, "pedidos": cmd_pedidos}[a.comando](a)
+            "salvar": cmd_salvar, "pedidos": cmd_pedidos, "requisitos": cmd_requisitos}[a.comando](a)
 
 
 if __name__ == "__main__":

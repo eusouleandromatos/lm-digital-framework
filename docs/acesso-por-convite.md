@@ -28,6 +28,9 @@ A permissão `pull` deixa a pessoa baixar e atualizar, mas não alterar o reposi
    ```bash
    gh repo clone eusouleandromatos/lm-digital-framework ~/.lmdf-fonte
    python3 ~/.lmdf-fonte/lmdf.py instalar ~/minha-empresa
+   O instalador começa conferindo o que a máquina precisa (git, Claude Code, gh e, para a skill `metodo`, yt-dlp,
+   ffmpeg, whisper e pdftotext). O que falta aparece com o comando de instalação; ele oferece instalar pelo brew.
+   Para conferir depois: `python3 ~/minha-empresa/.lmdf/lmdf.py requisitos --instalar`.
    ```
 4. Para atualizar depois:
    ```bash

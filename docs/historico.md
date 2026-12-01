@@ -219,3 +219,10 @@ Melhorias vindas da análise da primeira instalação real (AgentIA, 1,5 dia de 
   playbooks de operação (gatilho observável, dono, se/então, métricas, revisão).
 - Scripts: `buscar_fontes.py` (yt-dlp, filtros) e `transcrever.py` (legenda ou whisper; PDF via pdftotext).
 - Piloto ainda não rodado, por decisão do Fundador.
+
+## 2026-12-01 · Versão 1.8.1 · Requisitos na instalação
+
+- **Pedido do Fundador:** ao instalar em outra pasta, o framework já mostra o que a máquina precisa ter.
+- `lmdf.py instalar` começa conferindo python3, git, claude, gh (obrigatórios) e yt-dlp, ffmpeg, whisper, pdftotext
+  (opcionais, da skill `metodo`), com o comando de instalação para Mac ou Linux, e oferece instalar pelo brew/pipx.
+- `lmdf.py requisitos [--instalar]` faz o mesmo a qualquer hora.
