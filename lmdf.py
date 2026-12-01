@@ -17,6 +17,7 @@ Comandos:
     python3 lmdf.py verificar-pacotes         (no repositório-fonte) valida os pacotes, lista informação vencida e refaz o índice
     python3 .lmdf/lmdf.py status              versão, áreas e skills
     python3 .lmdf/lmdf.py cerebro             abre o Second Brain (painel do que a empresa sabe) em localhost:4777
+    python3 .lmdf/lmdf.py cofre guardar NOME  guarda uma senha do Fundador (Keychain no Mac); listar | mostrar NOME | apagar NOME
 
 Regra: tudo o que é da empresa (empresa/, memoria/, conhecimento/, aprendizado/, agentes/,
 organizacao/, skills/) é da empresa. O instalador cria essas pastas uma vez e depois não toca mais nelas.
@@ -740,6 +741,113 @@ def instalar_requisitos(faltam: list[tuple]) -> None:
         print(f"  {'instalado' if r.returncode == 0 and shutil.which(cmd) else 'não instalou; rode à mão: ' + comando}")
 
 
+# ---------------------------------------------------------------- cofre de senhas
+
+def _cofre_servico(destino: Path) -> str:
+    return f"lmdf:{destino.name}"
+
+
+def _keychain_ok() -> bool:
+    return sys.platform == "darwin" and shutil.which("security") is not None
+
+
+def _cofre_arquivo(destino: Path) -> Path:
+    return destino / "cofre" / "senhas.json"
+
+
+def _cofre_ler_arquivo(destino: Path) -> dict:
+    arq = _cofre_arquivo(destino)
+    return json.loads(arq.read_text(encoding="utf-8")) if arq.exists() else {}
+
+
+def _cofre_gravar_arquivo(destino: Path, dados: dict) -> None:
+    arq = _cofre_arquivo(destino)
+    arq.parent.mkdir(parents=True, exist_ok=True)
+    arq.write_text(json.dumps(dados, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    try:
+        arq.chmod(0o600); arq.parent.chmod(0o700)
+    except OSError:
+        pass
+
+
+def _cofre_registro(destino: Path, acao: str, nome: str) -> None:
+    """Quem pediu o quê, sem o valor. Fica em memoria/cofre-acessos.log."""
+    log = destino / "memoria" / "cofre-acessos.log"
+    log.parent.mkdir(parents=True, exist_ok=True)
+    with log.open("a", encoding="utf-8") as f:
+        f.write(f"{dt.datetime.now():%Y-%m-%d %H:%M} · {acao} · {nome}\n")
+
+
+def cmd_cofre(a) -> int:
+    """Senhas do Fundador. No Mac ficam no Keychain do sistema (cifradas pelo macOS); em outros sistemas, em
+    cofre/senhas.json com permissão 600 (fora do git). Mostrar uma senha é só quando o Fundador pede a dele."""
+    import getpass, subprocess
+    destino = destino_de(a.pasta)
+    servico = _cofre_servico(destino)
+    indice = destino / "cofre" / "indice.json"  # nomes, usuários e links; nunca a senha
+    lista = json.loads(indice.read_text(encoding="utf-8")) if indice.exists() else {}
+    if a.acao == "listar":
+        if not lista:
+            print("Cofre vazio. Guardar: python3 .lmdf/lmdf.py cofre guardar NOME --usuario USUARIO"); return 0
+        print(f"Cofre ({'Keychain do Mac' if _keychain_ok() else 'arquivo cofre/senhas.json'}):")
+        for nome, d in sorted(lista.items()):
+            print(f"  {nome:<24} {d.get('usuario', ''):<30} {d.get('url', '')}  (guardada em {d.get('em', '?')})")
+        return 0
+    if not a.nome:
+        return erro("informe o nome: python3 .lmdf/lmdf.py cofre guardar netflix --usuario email@x.com")
+    nome = a.nome.strip().lower()
+    if a.acao == "guardar":
+        senha = a.senha or getpass.getpass(f"Senha de {nome} (não aparece ao digitar): ")
+        if not senha:
+            return erro("senha vazia")
+        if _keychain_ok():
+            subprocess.run(["security", "delete-generic-password", "-s", servico, "-a", nome], capture_output=True)
+            r = subprocess.run(["security", "add-generic-password", "-s", servico, "-a", nome, "-w", senha, "-U",
+                                "-l", f"LM Digital Framework · {destino.name} · {nome}"], capture_output=True, text=True)
+            if r.returncode != 0:
+                return erro("o Keychain recusou: " + r.stderr.strip())
+        else:
+            dados = _cofre_ler_arquivo(destino); dados[nome] = senha; _cofre_gravar_arquivo(destino, dados)
+        lista[nome] = {"usuario": a.usuario or lista.get(nome, {}).get("usuario", ""), "url": a.url or lista.get(nome, {}).get("url", ""),
+                       "em": dt.date.today().isoformat()}
+        indice.parent.mkdir(parents=True, exist_ok=True)
+        indice.write_text(json.dumps(lista, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        try:
+            indice.chmod(0o600); indice.parent.chmod(0o700)
+        except OSError:
+            pass
+        _cofre_registro(destino, "guardou", nome)
+        print(f"Guardada: {nome}" + (f" ({lista[nome]['usuario']})" if lista[nome]["usuario"] else ""))
+        return 0
+    if a.acao == "mostrar":
+        if _keychain_ok():
+            r = subprocess.run(["security", "find-generic-password", "-s", servico, "-a", nome, "-w"], capture_output=True, text=True)
+            if r.returncode != 0:
+                return erro(f"não há senha guardada com o nome '{nome}'. Veja: python3 .lmdf/lmdf.py cofre listar")
+            senha = r.stdout.rstrip("\n")
+        else:
+            senha = _cofre_ler_arquivo(destino).get(nome)
+            if senha is None:
+                return erro(f"não há senha guardada com o nome '{nome}'.")
+        _cofre_registro(destino, "mostrou", nome)
+        d = lista.get(nome, {})
+        print(f"{nome}: usuário {d.get('usuario') or '-'} · senha {senha}" + (f" · {d['url']}" if d.get("url") else ""))
+        return 0
+    if a.acao == "apagar":
+        if not a.confirmar:
+            return erro("apagar é decisão do Fundador: repita com --confirmar")
+        if _keychain_ok():
+            subprocess.run(["security", "delete-generic-password", "-s", servico, "-a", nome], capture_output=True)
+        else:
+            dados = _cofre_ler_arquivo(destino); dados.pop(nome, None); _cofre_gravar_arquivo(destino, dados)
+        lista.pop(nome, None)
+        indice.write_text(json.dumps(lista, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        _cofre_registro(destino, "apagou", nome)
+        print(f"Apagada: {nome}")
+        return 0
+    return erro("ação desconhecida")
+
+
 def cmd_cerebro(a) -> int:
     """Abre o Second Brain da empresa em localhost (servidor em .lmdf/cerebro/servidor.py)."""
     import subprocess
@@ -1077,6 +1185,10 @@ def main() -> int:
         s = sub.add_parser(nome); s.add_argument("--pasta")
     s = sub.add_parser("atualizar"); s.add_argument("--pasta")
     s.add_argument("--aplicar-ajustes", action="store_true", help="troca as linhas antigas que contradizem a Constituição")
+    s = sub.add_parser("cofre", help="senhas do Fundador: guardar, listar, mostrar, apagar")
+    s.add_argument("acao", choices=("guardar", "listar", "mostrar", "apagar")); s.add_argument("nome", nargs="?")
+    s.add_argument("--usuario"); s.add_argument("--url"); s.add_argument("--senha", help="(evite: fica no histórico do terminal; sem ela, é perguntada às escondidas)")
+    s.add_argument("--confirmar", action="store_true"); s.add_argument("--pasta")
     s = sub.add_parser("cerebro", help="abre o Second Brain da empresa em localhost"); s.add_argument("--pasta")
     s.add_argument("--porta", type=int, default=4777); s.add_argument("--sem-abrir", action="store_true")
     s = sub.add_parser("requisitos", help="confere o que a máquina precisa ter (git, claude, gh, yt-dlp...)")
@@ -1095,7 +1207,7 @@ def main() -> int:
     return {"instalar": cmd_instalar, "atualizar": cmd_atualizar, "areas": cmd_areas,
             "sincronizar": cmd_sincronizar, "status": cmd_status,
             "nichos": cmd_nichos, "verificar-pacotes": cmd_verificar_pacotes,
-            "salvar": cmd_salvar, "pedidos": cmd_pedidos, "requisitos": cmd_requisitos, "cerebro": cmd_cerebro}[a.comando](a)
+            "salvar": cmd_salvar, "pedidos": cmd_pedidos, "requisitos": cmd_requisitos, "cerebro": cmd_cerebro, "cofre": cmd_cofre}[a.comando](a)
 
 
 if __name__ == "__main__":

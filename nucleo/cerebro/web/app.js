@@ -28,7 +28,7 @@ async function carregar() {
 
 function render() {
   const tela = $("#tela"); tela.innerHTML = "";
-  document.querySelectorAll(".rail-btn[data-ir]").forEach(b => b.classList.toggle("ativo", b.dataset.ir === TELA));
+  document.querySelectorAll(".rail-btn[data-ir], .abas [data-ir]").forEach(b => b.classList.toggle("ativo", b.dataset.ir === TELA));
   const q = $("#busca").value.trim().toLowerCase();
   if (q) return renderBusca(tela, q);
   if (TELA === "inicio") return renderInicio(tela);
@@ -44,10 +44,8 @@ function renderInicio(tela) {
   const semanaN = p.semana.length, total = p.total || 1;
   const pontos = Array.from({ length: 9 }, (_, i) => [20 + i * 44, 120 - Math.round(30 + 60 * Math.abs(Math.sin(i * 1.3 + semanaN)))]);
   const path = pontos.map((pt, i) => (i ? "L" : "M") + pt.join(" ")).join(" ");
-  g.appendChild(el("div", "bloco b-saud", `
-    <div class="sub">${saudacao()},</div><h1>${esc(nome)}</h1>
-    <p class="frase">${esc(DADOS.empresa)} · ${p.total} documentos de conhecimento. ${semanaN ? semanaN + " novos ou revisados nos últimos 7 dias." : "Nada novo nos últimos 7 dias."}</p>
-    <svg class="onda" viewBox="0 0 400 140"><defs><linearGradient id="g1" x1="0" x2="1"><stop offset="0" stop-color="#2d6cff"/><stop offset="1" stop-color="#9fd0ff"/></linearGradient></defs><path d="${path}"/>${pontos.map((pt, i) => `<circle cx="${pt[0]}" cy="${pt[1]}" r="3" style="animation-delay:${.3 + i * .2}s"/>`).join("")}</svg>`));
+  const hero = el("div", "bloco b-hero", `<div class="hero-orbe" id="hero-orbe"></div><div class="hero-txt"><div class="sub">${saudacao()},</div><h1>${esc(nome)}</h1><p class="frase">${esc(DADOS.empresa)} · ${p.total} documentos de conhecimento. ${semanaN ? semanaN + " novos ou revisados nos últimos 7 dias." : "Nada novo nos últimos 7 dias."}</p><div class="hero-dica">Fale com a CEO no Claude Code; aqui você vê o que a empresa já sabe.</div></div>`);
+  g.appendChild(hero);
   const hoje = new Date();
   g.appendChild(el("div", "bloco b-data", `<div class="dia">${hoje.toLocaleDateString("pt-BR", { day: "2-digit", month: "long" })}</div><div class="sub">${hoje.toLocaleDateString("pt-BR", { weekday: "long" })}</div><div class="grande">${p.total}</div><div class="sub">coisas que a empresa sabe</div>`));
   const cats = [["metodos", "Métodos"], ["especialidades", "Especialidades"], ["casos", "Casos"], ["notas", "Notas"]];
@@ -78,7 +76,21 @@ function renderInicio(tela) {
   const mx = Math.max(1, ...dias.map(d => porDia[d] || 0));
   g.appendChild(el("div", "bloco b-cheio", `<div class="sub">Atividade da semana</div><div class="barras">${dias.map((d, k) => `<div class="barra"><i style="--h:${Math.max(8, 100 * (porDia[d] || 0) / mx)}px;animation-delay:${k * .08}s"></i>${["dom", "seg", "ter", "qua", "qui", "sex", "sáb"][new Date(d + "T12:00").getDay()]}</div>`).join("")}</div>`));
   tela.appendChild(g);
+  requestAnimationFrame(() => { const o = $("#hero-orbe"); if (o && typeof montarOrbe === "function") montarOrbe(o, { colors: ["#9c43fe", "#4cc2e9", "#101499"], hoverIntensity: 1, trail: 1, rotateOnHover: true, followCursor: true, backgroundColor: "#121a2c" }); });
   DADOS.categorias.filter(c => c.itens.length).forEach(c => tela.appendChild(fileira(c, false)));
+}
+
+/* agrupa itens com o mesmo prefixo (ex.: 58 skills "clickmax-*") num cartão só */
+function agrupar(cat) {
+  if (cat.slug !== "especialidades") return cat.itens;
+  const grupos = {}, soltos = [];
+  cat.itens.forEach(i => { const nome = i.caminho.split("/").slice(-2, -1)[0] || ""; const m = nome.match(/^([a-z0-9]+)-/); if (m) (grupos[m[1]] = grupos[m[1]] || []).push(i); else soltos.push(i); });
+  const saida = [...soltos];
+  Object.entries(grupos).forEach(([pref, lista]) => {
+    if (lista.length < 5) return saida.push(...lista);
+    saida.push({ grupo: pref, titulo: pref.charAt(0).toUpperCase() + pref.slice(1) + " · " + lista.length + " skills", resumo: "Skills oficiais do fornecedor, agrupadas. Abra para ver cada uma.", estado: "", dono: lista.length + " skills", data: lista.map(x => x.data).sort().pop(), caminho: "", itens: lista });
+  });
+  return saida;
 }
 
 function fileira(cat, toda) {
@@ -88,7 +100,8 @@ function fileira(cat, toda) {
   f.appendChild(topo);
   const t = el("div", "trilho" + (toda ? " grade-toda" : ""));
   if (!cat.itens.length) t.appendChild(el("div", "vazio", "Ainda não há nada aqui. Vai aparecer conforme a empresa aprender."));
-  (toda ? cat.itens : cat.itens.slice(0, 12)).forEach((i, k) => t.appendChild(cartao(i, cat, k)));
+  const itens = agrupar(cat);
+  (toda ? itens : itens.slice(0, 12)).forEach((i, k) => t.appendChild(cartao(i, cat, k)));
   f.appendChild(t);
   return f;
 }
@@ -101,8 +114,16 @@ function cartao(i, cat, k) {
   c.innerHTML = `<div class="capa" style="--cor-a:${a};--cor-b:${b}">${capa}<div class="ico">${ICONES[cat.icone] || ""}</div><span class="cat">${esc(cat.titulo)}${i.nucleo ? " · núcleo" : ""}</span></div>
     <div class="cartao-corpo"><h3>${esc(i.titulo)}</h3><p>${esc(i.resumo)}</p>
     <div class="rodape"><span>${i.estado ? `<span class="tag ${classeEstado(i.estado)}">${esc(i.estado)}</span>` : esc(i.dono)}</span><span>${dataBR(i.data)}</span></div></div>`;
-  c.onclick = () => abrir(i.caminho);
+  c.onclick = () => i.grupo ? abrirGrupo(i, cat) : abrir(i.caminho);
   return c;
+}
+
+function abrirGrupo(g, cat) {
+  const tela = $("#tela"); tela.innerHTML = "";
+  const f = el("section", "fileira", `<div class="fileira-topo"><h2>${esc(g.titulo)}</h2><button class="ver">← voltar</button></div>`);
+  $(".ver", f).onclick = () => render();
+  const t = el("div", "trilho grade-toda"); g.itens.forEach((i, k) => t.appendChild(cartao(i, cat, k))); f.appendChild(t); tela.appendChild(f);
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 function renderBusca(tela, q) {
@@ -167,7 +188,7 @@ function markdown(src) {
 }
 
 /* ---------- eventos ---------- */
-document.querySelectorAll(".rail-btn[data-ir]").forEach(b => b.onclick = () => { TELA = b.dataset.ir; $("#busca").value = ""; render(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+document.querySelectorAll(".rail-btn[data-ir], .abas [data-ir]").forEach(b => b.onclick = () => { TELA = b.dataset.ir; $("#busca").value = ""; render(); window.scrollTo({ top: 0, behavior: "smooth" }); });
 $("#btn-atualizar").onclick = carregar;
 $("#busca").addEventListener("input", () => render());
 document.addEventListener("keydown", e => { if (e.key === "Escape") fechar(); if (e.key === "/" && document.activeElement !== $("#busca")) { e.preventDefault(); $("#busca").focus(); } });

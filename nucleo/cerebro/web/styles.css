@@ -142,3 +142,47 @@ h1,h2,h3{font-family:var(--tit);letter-spacing:-.02em}
 @media (max-width:980px){.b-saud,.b-data,.b-num,.b-lista{grid-column:span 12}.leitor-corpo{grid-template-columns:1fr}.sumario{display:none}#app{margin-left:88px;padding:16px}}
 
 .doc-mini{margin-top:8px;color:#d6dcea;font-size:13.5px;line-height:1.6}.doc-mini p{margin:0 0 8px}.doc-mini ul{margin:0 0 8px 18px}.doc-mini strong{color:#fff}
+
+/* hero com o orbe (o nosso JARVIS) */
+.b-hero{grid-column:span 7;display:grid;grid-template-columns:220px 1fr;gap:18px;align-items:center;min-height:230px;padding:14px 22px 14px 10px}
+.hero-orbe{position:relative;width:220px;height:220px}
+.orb-container{position:relative;z-index:0;width:100%;height:100%;overflow:hidden}
+.orb-canvas{position:absolute;inset:0;display:block;width:100%;height:100%}
+.hero-orbe.orbe-css{border-radius:50%;background:radial-gradient(circle at 40% 40%,#4cc2e9,#9c43fe 55%,#101499 80%);box-shadow:0 0 60px rgba(124,67,254,.5);animation:pulsa 4s ease-in-out infinite}
+@keyframes pulsa{50%{transform:scale(1.04)}}
+.hero-txt h1{font-size:34px;font-weight:800;margin:4px 0 6px}
+.hero-dica{margin-top:12px;font-size:12.5px;color:var(--texto-3)}
+.oculto-desktop{display:none}
+.abas{display:none}
+
+/* celular: cara de app */
+@media (max-width:760px){
+  .rail{display:none}
+  #app{margin-left:0;padding:12px 14px calc(84px + env(safe-area-inset-bottom))}
+  .topo{position:sticky;top:0;z-index:4;padding:6px 0 10px;background:linear-gradient(var(--fundo) 70%,transparent);margin-bottom:10px}
+  .relogio{display:none}
+  .grade{display:flex;flex-direction:column;gap:12px;margin-bottom:22px}
+  .bloco{padding:18px}
+  .b-hero{display:flex;flex-direction:column;text-align:center;min-height:0;padding:18px}
+  .hero-orbe{width:160px;height:160px;margin:0 auto}
+  .hero-txt h1{font-size:28px}
+  .frase{max-width:none}
+  .b-num{display:flex;align-items:center;justify-content:space-between}
+  .b-num .num{font-size:30px;margin:0}
+  .anel{position:static;width:56px;height:56px}
+  .fileira h2{font-size:17px}
+  .trilho{grid-auto-columns:minmax(200px,72vw);padding-bottom:10px}
+  .trilho.grade-toda{grid-template-columns:1fr 1fr}
+  .capa{height:100px}
+  .cartao h3{font-size:14px}
+  .leitor-painel{width:100vw;border-left:0}
+  .leitor-topo{padding:12px 14px}
+  .doc{padding:18px 16px 90px;font-size:15px}
+  .doc h1{font-size:24px}
+  .abas{display:flex;position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:6;background:rgba(18,26,44,.85);backdrop-filter:blur(18px);border:1px solid var(--borda);border-radius:20px;padding:6px}
+  .abas button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:transparent;color:var(--texto-3);font:inherit;font-size:10.5px;padding:8px 4px;border-radius:14px;transition:all .2s}
+  .abas button svg{width:20px;height:20px}
+  .abas button.ativo{color:#fff;background:linear-gradient(135deg,rgba(79,140,255,.35),rgba(139,92,246,.35))}
+  .orb{opacity:.4}
+}
+@media (max-width:420px){.trilho.grade-toda{grid-template-columns:1fr}}

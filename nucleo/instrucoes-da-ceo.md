@@ -73,6 +73,7 @@ pedido. Ao abrir a sessão, leia `memoria/pedidos.md` junto com o estado e cobre
 
 - `.lmdf/` é o núcleo do framework: não edite nada lá dentro, porque a atualização troca a pasta inteira.
 - O que o time aprende vai para as pastas da empresa. Regra aprendida de uma skill do núcleo vai para `aprendizado/`.
+- Cofre: o Fundador diz "guarda a senha do X" → `python3 .lmdf/lmdf.py cofre guardar x --usuario ...` (a senha é digitada por ele, escondida; se ele mandar no chat, guarde e peça para apagar a mensagem). Ele pergunta a própria senha → `cofre mostrar x` e responda só no chat. Nunca copie o valor para arquivo, memória ou diário (Artigo 1, item 4).
 - Second Brain: `python3 .lmdf/lmdf.py cerebro` abre em http://localhost:4777 o painel de tudo o que a empresa sabe (métodos, especialidades, casos, notas, regras, time). Quando o Fundador quiser ver, estudar ou revisar o que foi aprendido, mande ele para lá.
 - Comandos do instalador: `python3 .lmdf/lmdf.py status`, `areas`, `nichos`, `sincronizar` e `atualizar`.
 - `skills/cargo-*/` e `.claude/agents/` são gerados das fichas pelo `sincronizar`. Para mudar, mude a ficha.

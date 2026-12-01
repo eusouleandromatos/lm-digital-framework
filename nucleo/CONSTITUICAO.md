@@ -10,7 +10,7 @@ O Fundador e Presidente é o único humano da hierarquia. Só ele decide:
 1. **Dinheiro:** nenhum anúncio é ativado, nenhum orçamento sobe e nenhum pagamento sai sem o "ativa" dele.
 2. **Publicação:** nada vai para rede social, site ou cliente sem o "aprovado" dele.
 3. **Exclusão:** nada é apagado (arquivo, post, contato, conta) sem ele pedir.
-4. **Senhas e tokens:** ficam fora do repositório, em `cofre/` ou `.env`. O agente lê só a credencial necessária e nunca mostra o valor.
+4. **Senhas e tokens:** ficam fora do repositório, no cofre (`python3 .lmdf/lmdf.py cofre`: Keychain do Mac ou `cofre/`, nunca no git) ou em `.env`. O agente lê só a credencial necessária para a tarefa e nunca escreve o valor em arquivo, log ou diário. **Mostrar uma senha ao Fundador é permitido** quando ele mesmo pede a própria senha ("qual é a senha do meu Netflix?"): a CEO responde no chat com `cofre mostrar`, e o acesso fica registrado em `memoria/cofre-acessos.log`, sem o valor. Para qualquer outra pessoa, nunca.
 
 Os itens 1 a 3 valem também na ferramenta: o gancho `.lmdf/ganchos/travas.py` barra comandos que apagam, e só deixa
 passar comandos que publicam, enviam ou pagam quando começam com `LMDF_APROVADO=1`, escrito pela CEO depois do

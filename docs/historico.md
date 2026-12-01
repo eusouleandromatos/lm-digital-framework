@@ -255,3 +255,17 @@ AgentIA (entregas/diretoria/2026-12-01-auditoria-subagentes-vs-skills.md).
   atividade. Fileiras por categoria, cartões com capa gerada (gradiente por título) ou `capa:` do cabeçalho, busca,
   leitor com sumário, metadados e links entre documentos. Rotas: `#tela=<slug>` e `#doc=<caminho>`.
 - Nunca serve `cofre/`, `.env` nem `.git`.
+
+## 2026-12-01 · Versão 2.2.0 · Second Brain responsivo, orbe, cofre e agrupamento
+
+- **Responsivo com cara de app:** no celular o trilho vira barra de abas no rodapé, grade em coluna, leitor em tela
+  cheia, manifesto para "adicionar à tela inicial".
+- **Orbe (o "JARVIS" da empresa):** porta fiel do componente Orb do React Bits (variante JS-CSS, WebGL2, MIT) para
+  JavaScript puro, com as cores #9c43fe/#4cc2e9/#101499, intensidade ao passar o mouse, rotação, cursor e pulso ao
+  clicar. Sem React, sem dependências.
+- **Cofre de senhas:** `lmdf.py cofre guardar|listar|mostrar|apagar`. No Mac as senhas ficam no Keychain do sistema;
+  em outros sistemas, em `cofre/senhas.json` (600, fora do git). Índice sem senha em `cofre/indice.json`; cada acesso
+  em `memoria/cofre-acessos.log` (sem o valor). Artigo 1, item 4: mostrar ao Fundador a própria senha, quando ele pede,
+  é permitido; a qualquer outra pessoa, nunca. Apagar exige `--confirmar`.
+- **Agrupamento no painel:** especialidades com o mesmo prefixo (ex.: 58 `clickmax-*`) viram um cartão só, que abre a
+  lista interna.
