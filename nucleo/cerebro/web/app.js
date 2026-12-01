@@ -30,7 +30,9 @@ function render() {
   const tela = $("#tela"); tela.innerHTML = "";
   document.querySelectorAll(".dock [data-ir]").forEach(b => b.classList.toggle("ativo", b.dataset.ir === TELA));
   const q = $("#busca").value.trim().toLowerCase();
-  if (q) return renderBusca(tela, q);
+  const res = $("#paleta-resultados"); res.innerHTML = "";
+  if (q) renderBusca(res, q);
+  if (!$("#paleta").hidden) return;
   if (TELA === "inicio") return renderInicio(tela);
   const cat = DADOS.categorias.find(c => c.slug === TELA);
   if (cat) tela.appendChild(fileira(cat, true));
@@ -38,7 +40,7 @@ function render() {
 
 function saudacao() { const h = new Date().getHours(); return h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite"; }
 const ORIGEM = { fabrica: ["Veio com o framework", "#8a93a8"], fornecedor: ["Trouxemos de fornecedor", "#f5c542"], empresa: ["Aprendemos aqui", "#4f8cff"] };
-let FILTRO = "tudo", FALADO = false;
+let FILTRO = "tudo";
 
 function renderInicio(tela) {
   const p = DADOS.painel, nome = (DADOS.fundador || "Fundador").split(" ")[0];
@@ -51,12 +53,11 @@ function renderInicio(tela) {
       <h1 class="fala-titulo">${saudacao()}, ${esc(nome)}.</h1>
       <p class="fala-sub">Hoje é ${esc(data)}. <strong>O que vamos operar hoje?</strong></p>
       <div class="fala-linhas" id="fala-linhas"></div>
-      <div class="fala-acoes"><button class="chip" id="btn-ouvir">▶ Ouvir</button><span class="fala-origem">Tudo o que digo vem dos arquivos da empresa.</span></div>
+      <div class="fala-acoes"><span class="fala-origem">Tudo o que digo vem dos arquivos da empresa.</span></div>
     </div>`;
   tela.appendChild(hud);
   requestAnimationFrame(() => { const o = $("#hero-orbe"); if (o && typeof montarOrbe === "function") montarOrbe(o, { colors: ["#9c43fe", "#4cc2e9", "#101499"], hoverIntensity: 1, trail: 1, rotateOnHover: true, followCursor: true, backgroundColor: "#0b0f1a" }); });
   digitar(DADOS.briefing || []);
-  $("#btn-ouvir").onclick = falar;
 
   // preciso de você
   const pv = p.preciso_de_voce || [];
@@ -97,17 +98,6 @@ function digitar(frases) {
     tick();
   };
   proxima();
-}
-
-function falar() {
-  if (!("speechSynthesis" in window)) return;
-  if (FALADO) { speechSynthesis.cancel(); FALADO = false; $("#btn-ouvir").textContent = "▶ Ouvir"; return; }
-  const nome = (DADOS.fundador || "").split(" ")[0];
-  const texto = [`${saudacao()}, ${nome}. O que vamos operar hoje?`, ...(DADOS.briefing || []).map(f => f.texto)].join(" ");
-  const u = new SpeechSynthesisUtterance(texto.replace(/[“”`*]/g, "")); u.lang = "pt-BR"; u.rate = 1.02;
-  const voz = speechSynthesis.getVoices().find(v => /pt[-_]BR/i.test(v.lang)); if (voz) u.voice = voz;
-  u.onend = () => { FALADO = false; $("#btn-ouvir").textContent = "▶ Ouvir"; };
-  FALADO = true; $("#btn-ouvir").textContent = "■ Parar"; speechSynthesis.speak(u);
 }
 
 function copiar(texto, botao) { navigator.clipboard?.writeText(texto).then(() => { const s = botao.querySelector("small"); if (s) { s.textContent = "copiado, cole na conversa com a CEO"; setTimeout(() => s.textContent = "copiar ordem", 2500); } }); }
@@ -168,7 +158,7 @@ function abrirGrupo(g, cat) {
 function renderBusca(tela, q) {
   const achados = [];
   DADOS.categorias.forEach(c => c.itens.forEach(i => { const txt = (i.titulo + " " + i.resumo + " " + i.dono + " " + i.caminho).toLowerCase(); if (txt.includes(q)) achados.push([i, c]); }));
-  const f = el("section", "fileira", `<div class="fileira-topo"><h2>Busca<small>${achados.length} resultado(s) para "${esc(q)}"</small></h2></div>`);
+  const f = el("section", "fileira", `<div class="fileira-topo"><h2>Resultados<small>${achados.length === 1 ? "1 item" : achados.length + " itens"} para "${esc(q)}"</small></h2></div>`);
   const t = el("div", "trilho grade-toda");
   if (!achados.length) t.appendChild(el("div", "vazio", "Nada encontrado. A busca olha título, resumo, dono e caminho."));
   achados.forEach(([i, c], k) => t.appendChild(cartao(i, c, k)));
@@ -239,7 +229,15 @@ $("#btn-ajuda").onclick = () => {
   document.body.appendChild(o); $("#ajuda-fechar", o).onclick = () => o.remove(); o.onclick = e => { if (e.target === o) o.remove(); };
 };
 $("#busca").addEventListener("input", () => render());
-document.addEventListener("keydown", e => { if (e.key === "Escape") fechar(); if (e.key === "/" && document.activeElement !== $("#busca")) { e.preventDefault(); $("#busca").focus(); } });
+function abrirBusca() { const p = $("#paleta"); p.hidden = false; const i = $("#busca"); i.value = ""; i.focus(); render(); }
+function fecharBusca() { const p = $("#paleta"); if (p.hidden) return; p.hidden = true; $("#busca").value = ""; render(); }
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") { fechar(); fecharBusca(); }
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); $("#paleta").hidden ? abrirBusca() : fecharBusca(); }
+  if (e.key === "/" && document.activeElement !== $("#busca") && $("#leitor").hidden) { e.preventDefault(); abrirBusca(); }
+});
+$("#btn-busca").onclick = abrirBusca;
+$("#paleta-fundo").onclick = fecharBusca;
 document.querySelectorAll("[data-fechar]").forEach(x => x.onclick = fechar);
 setInterval(() => { $("#relogio").textContent = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }); }, 1000);
 $("#relogio").textContent = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
