@@ -305,3 +305,14 @@ AgentIA (entregas/diretoria/2026-12-01-auditoria-subagentes-vs-skills.md).
   responsáveis do CRM vêm dos agentes ativos; dias e horas da agenda, palavras proibidas em mensagem e origens vêm de
   `escritorio/config.json` (opcional, com padrões).
 - Rotinas do modelo: ponto de entrada e saída pelo `ponto.py`; prospecção e follow-up pelo `crm.py`.
+
+## 2026-12-01 · Versão 2.5.0 · Second Brain minimalista
+
+- **Decisão do Fundador:** "não quero utilizar o Second Brain para tudo, quero apenas para ver os conhecimentos que foram
+  aprendidos através de vídeos etc. e as especialidades. Ele vai ser mais minimalista."
+- Ficam cinco seções: Playbooks (`metodos/`), Fontes estudadas (`conhecimento/fontes/`), Descobertas
+  (`conhecimento/notas/`), Lições (`aprendizado/`) e Especialidades (skills, sem as de cargo).
+- Saem: a fala do JARVIS com o orbe, "Preciso de você", pedidos, time, empresa, casos, trabalhos entregues e o estado do
+  negócio. O servidor não lê mais `memoria/`, `agentes/`, `empresa/`, `casos/` nem `entregas/`. `orb.js` removido.
+- Tela inicial: título, uma linha, a barra "de onde vem o que a empresa sabe" (framework, fornecedor, aprendido aqui) e
+  as fileiras do que existe. Busca por ⌘K continua. Skill vista por dois caminhos (atalho e núcleo) aparece uma vez só.

@@ -38,69 +38,24 @@ function render() {
   if (cat) tela.appendChild(fileira(cat, true));
 }
 
-function saudacao() { const h = new Date().getHours(); return h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite"; }
 const ORIGEM = { fabrica: ["Veio com o framework", "#8a93a8"], fornecedor: ["Trouxemos de fornecedor", "#f5c542"], empresa: ["Aprendemos aqui", "#4f8cff"] };
 let FILTRO = "tudo";
 
 function renderInicio(tela) {
-  const p = DADOS.painel, nome = (DADOS.fundador || "Fundador").split(" ")[0];
-  const hoje = new Date();
-  const data = hoje.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
-  const hud = el("section", "hud");
-  hud.innerHTML = `
-    <div class="hud-orbe"><div class="hring a1"></div><div class="hring a2"></div><div class="hring a3"></div><div class="hud-orbe-core" id="hero-orbe"></div></div>
-    <div class="hud-fala">
-      <h1 class="fala-titulo">${saudacao()}, ${esc(nome)}.</h1>
-      <p class="fala-sub">Hoje é ${esc(data)}. <strong>O que vamos operar hoje?</strong></p>
-      <div class="fala-linhas" id="fala-linhas"></div>
-      <div class="fala-acoes"><span class="fala-origem">Tudo o que digo vem dos arquivos da empresa.</span></div>
-    </div>`;
-  tela.appendChild(hud);
-  requestAnimationFrame(() => { const o = $("#hero-orbe"); if (o && typeof montarOrbe === "function") montarOrbe(o, { colors: ["#9c43fe", "#4cc2e9", "#101499"], hoverIntensity: 1, trail: 1, rotateOnHover: true, followCursor: true, backgroundColor: "#0b0f1a" }); });
-  digitar(DADOS.briefing || []);
-
-  // preciso de você
-  const pv = p.preciso_de_voce || [];
-  if (pv.length) {
-    const b = el("section", "bloco precisa", `<div class="sub">Preciso de você em ${pv.length} coisa${pv.length > 1 ? "s" : ""}</div><div class="precisa-lista"></div>`);
-    const l = $(".precisa-lista", b);
-    pv.forEach(x => { const it = el("button", "precisa-item", `<span class="pt" style="background:${x.status === "aguardando-aprovado" ? "var(--ambar)" : "var(--azul)"}"></span><span>${esc(x.titulo)}</span><small>copiar ordem</small>`); it.onclick = () => copiar(`Roberta, sobre o pedido ${x.id}: ${x.titulo}. `, it); l.appendChild(it); });
-    tela.appendChild(b);
-  }
-  // três portas
-  const portas = el("section", "portas");
-  [["especialidades", "O que sabemos fazer", "Especialidades e cargos prontos para usar"], ["metodos", "O que estamos aprendendo", "Métodos em estudo, descobertas e lições"], ["casos", "O que já fizemos", "Casos e trabalhos entregues, com resultado"]].forEach(([slug, t, s], k) => {
-    const n = slug === "metodos" ? (p.por_categoria.metodos || 0) + (p.por_categoria.notas || 0) + (p.por_categoria.regras || 0) : slug === "casos" ? (p.por_categoria.casos || 0) + (p.por_categoria.entregas || 0) : p.por_categoria.especialidades || 0;
-    const c = el("button", "porta", `<div class="porta-ico">${ICONES[["spark", "compass", "trophy"][k]]}</div><h3>${t}</h3><p>${s}</p><span class="porta-n">${n}</span>`);
-    c.onclick = () => { TELA = slug; render(); window.scrollTo({ top: 0, behavior: "smooth" }); };
-    portas.appendChild(c);
-  });
-  tela.appendChild(portas);
-  // origem do conhecimento
+  const p = DADOS.painel;
+  const cab = el("section", "cabeca", `<h1>Second Brain</h1><p>O que a ${esc(DADOS.empresa || "empresa")} aprendeu e sabe fazer. Só leitura: para operar, fale com a CEO.</p>`);
+  tela.appendChild(cab);
   const o = p.origens || {}; const tot = (o.fabrica || 0) + (o.fornecedor || 0) + (o.empresa || 0) || 1;
   const org = el("section", "bloco origem-bloco", `<div class="sub">De onde vem o que a empresa sabe</div>
     <div class="origem-barra">${["fabrica", "fornecedor", "empresa"].map(k => `<i style="width:${100 * (o[k] || 0) / tot}%;background:${ORIGEM[k][1]}"></i>`).join("")}</div>
-    <div class="origem-legenda">${["fabrica", "fornecedor", "empresa"].map(k => `<span><b style="background:${ORIGEM[k][1]}"></b>${ORIGEM[k][0]} · ${o[k] || 0}</span>`).join("")}</div>`);
+    <div class="origem-legenda">${["fabrica", "fornecedor", "empresa"].map(k => `<span><b style="background:${ORIGEM[k][1]}"></b>${ORIGEM[k][0]}</span>`).join("")}</div>`);
   tela.appendChild(org);
-  DADOS.categorias.filter(c => c.itens.length && ["metodos", "casos", "notas", "regras"].includes(c.slug)).forEach(c => tela.appendChild(fileira(c, false)));
+  const aprendido = DADOS.categorias.filter(c => c.slug !== "especialidades" && c.itens.length);
+  if (!aprendido.length) tela.appendChild(el("section", "bloco vazio-inicio", "Ainda não aprendemos nada por aqui. Quando a CEO estudar um tema (skill <code>metodo</code>) ou registrar uma descoberta, aparece nesta tela."));
+  aprendido.forEach(c => tela.appendChild(fileira(c, false)));
+  const esp = DADOS.categorias.find(c => c.slug === "especialidades");
+  if (esp && esp.itens.length) tela.appendChild(fileira(esp, false));
 }
-
-function digitar(frases) {
-  const box = $("#fala-linhas"); if (!box) return;
-  if (!frases.length) { box.appendChild(el("p", "fala-linha", "A empresa ainda está começando. Peça o primeiro trabalho à CEO no Claude Code e eu passo a contar aqui o que estamos aprendendo.")); return; }
-  let i = 0;
-  const proxima = () => {
-    if (i >= frases.length) return;
-    const f = frases[i++]; const p = el("p", "fala-linha " + f.tipo); box.appendChild(p);
-    if (f.abrir) { p.classList.add("link"); p.onclick = () => abrir(f.abrir); } else if (f.tela) { p.classList.add("link"); p.onclick = () => { TELA = f.tela; render(); }; }
-    const txt = f.texto; let k = 0;
-    const tick = () => { k = Math.min(txt.length, k + 3); p.textContent = txt.slice(0, k); if (k < txt.length) setTimeout(tick, 12); else setTimeout(proxima, 220); };
-    tick();
-  };
-  proxima();
-}
-
-function copiar(texto, botao) { navigator.clipboard?.writeText(texto).then(() => { const s = botao.querySelector("small"); if (s) { s.textContent = "copiado, cole na conversa com a CEO"; setTimeout(() => s.textContent = "copiar ordem", 2500); } }); }
 
 /* agrupa itens com o mesmo prefixo (ex.: 58 skills "clickmax-*") num cartão só */
 function agrupar(cat) {
@@ -220,11 +175,11 @@ function markdown(src) {
 document.querySelectorAll(".dock [data-ir]").forEach(b => b.onclick = () => { TELA = b.dataset.ir; $("#busca").value = ""; render(); window.scrollTo({ top: 0, behavior: "smooth" }); });
 $("#btn-ajuda").onclick = () => {
   const o = el("div", "ajuda", `<div class="ajuda-caixa"><h2>Como usar o Second Brain</h2>
-  <ol><li><b>O orbe fala com você.</b> Ao abrir, ele conta o que a empresa está estudando, aprendendo e fazendo, e o que precisa de você. Tudo vem dos arquivos; nada é inventado.</li>
-  <li><b>Três portas:</b> o que sabemos fazer, o que estamos aprendendo e o que já fizemos.</li>
+  <ol><li><b>Aqui só tem conhecimento.</b> Playbooks que a empresa escreveu, as fontes que estudou (vídeos, artigos, livros), descobertas, lições e as especialidades que sabe usar. Tudo vem dos arquivos; nada é inventado.</li>
   <li><b>Cada cartão tem uma cor na borda:</b> cinza veio com o framework, amarelo veio de fornecedor, azul foi aprendido aqui.</li>
   <li><b>Clique num cartão</b> para ler. O sumário à esquerda leva às partes do texto.</li>
-  <li><b>Para operar</b>, fale com a CEO no Claude Code. "Copiar ordem" deixa o pedido pronto para colar lá.</li></ol>
+  <li><b>Buscar:</b> ⌘K (ou Ctrl+K), a tecla / ou o botão no dock.</li>
+  <li><b>Para operar</b> (pedidos, time, prospecção), fale com a CEO no Claude Code ou abra o escritório virtual.</li></ol>
   <button class="chip ativo" id="ajuda-fechar">Entendi</button></div>`);
   document.body.appendChild(o); $("#ajuda-fechar", o).onclick = () => o.remove(); o.onclick = e => { if (e.target === o) o.remove(); };
 };
