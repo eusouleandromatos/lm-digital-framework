@@ -269,3 +269,19 @@ AgentIA (entregas/diretoria/2026-12-01-auditoria-subagentes-vs-skills.md).
   é permitido; a qualquer outra pessoa, nunca. Apagar exige `--confirmar`.
 - **Agrupamento no painel:** especialidades com o mesmo prefixo (ex.: 58 `clickmax-*`) viram um cartão só, que abre a
   lista interna.
+
+## 2026-12-01 · Versão 2.3.0 · O JARVIS fala
+
+- **Decisão do Fundador:** a tela inicial é uma inteligência que fala com ele ("Bom dia, Leandro. O que vamos operar
+  hoje?"), em frases que qualquer pessoa entende, e separa o que veio de fábrica do que a empresa aprendeu.
+- Servidor: `briefing` em frases (estudando, aprendendo, time e especialidades por origem, entregamos, momento do
+  negócio escrito pela CEO, revisões vencendo), `preciso_de_voce` (pedidos do Fundador e aguardando aprovado) e
+  `origem` em cada item (fabrica = núcleo; fornecedor = skills com prefixo de fornecedor; empresa = aprendido aqui).
+- Tela: orbe grande centralizado com anéis giratórios, frases digitadas uma a uma, botão "Ouvir" (voz do sistema em
+  pt-BR), "Preciso de você" com "copiar ordem" para colar na conversa com a CEO, três portas (sabemos fazer, estamos
+  aprendendo, já fizemos), barra "de onde vem o que a empresa sabe", faixa de origem em todo cartão, filtro
+  Tudo/Framework/Fornecedor/Aprendido nas seções, dock único no rodapé (desktop e celular), ajuda "?" em 5 passos.
+- Nomes das seções em linguagem simples: Como fazemos, O que sabemos fazer, O que já fizemos, O que descobrimos,
+  Lições, Quem é quem, Nossa empresa, Trabalhos entregues.
+- Servidor envia `Cache-Control: no-store` e os arquivos levam versão na URL: a atualização do framework aparece
+  sem limpar cache.

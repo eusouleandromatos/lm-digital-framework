@@ -34,15 +34,101 @@ RAIZ = achar_raiz()
 
 # categoria -> (título, pasta(s), padrão de arquivo, ícone)
 CATEGORIAS = [
-    ("metodos", "Métodos da casa", ["metodos"], "PLAYBOOK.md", "compass"),
-    ("especialidades", "Especialidades", ["skills", ".lmdf/skills"], "SKILL.md", "spark"),
-    ("casos", "Casos", ["casos"], "CASO.md", "trophy"),
-    ("notas", "Notas com fonte", ["conhecimento/notas"], "*.md", "book"),
-    ("regras", "Regras aprendidas", ["aprendizado"], "*.md", "shield"),
-    ("time", "Time", ["agentes"], "ficha.md", "user"),
-    ("empresa", "A empresa", ["empresa"], "*.md", "building"),
-    ("entregas", "Entregas", ["entregas"], "*.md", "file"),
+    ("metodos", "Como fazemos", ["metodos"], "PLAYBOOK.md", "compass"),
+    ("especialidades", "O que sabemos fazer", ["skills", ".lmdf/skills"], "SKILL.md", "spark"),
+    ("casos", "O que já fizemos", ["casos"], "CASO.md", "trophy"),
+    ("notas", "O que descobrimos", ["conhecimento/notas"], "*.md", "book"),
+    ("regras", "Lições", ["aprendizado"], "*.md", "shield"),
+    ("time", "Quem é quem", ["agentes"], "ficha.md", "user"),
+    ("empresa", "Nossa empresa", ["empresa"], "*.md", "building"),
+    ("entregas", "Trabalhos entregues", ["entregas"], "*.md", "file"),
 ]
+FORNECEDORES = ("clickmax",)  # skills trazidas de fora, com prefixo
+
+
+def origem_de(rel: str) -> str:
+    """fabrica = veio com o framework; fornecedor = trazida de fora; empresa = aprendida aqui."""
+    if rel.startswith(".lmdf/"):
+        return "fabrica"
+    if rel.startswith("skills/") and any(rel.split("/")[1].startswith(f + "-") for f in FORNECEDORES):
+        return "fornecedor"
+    if rel.startswith("skills/cargo-"):
+        return "empresa"
+    return "empresa"
+
+
+def linhas_datadas(arquivo: Path, desde: dt.date) -> list[str]:
+    """Linhas '- AAAA-MM-DD · texto' com data >= desde (memórias e regras aprendidas)."""
+    saida = []
+    if not arquivo.exists():
+        return saida
+    for l in arquivo.read_text(encoding="utf-8", errors="ignore").splitlines():
+        m = re.match(r"^- (\d{4}-\d{2}-\d{2}) · (.+)", l)
+        if m and m.group(1) >= desde.isoformat() and not l.startswith("- ~~"):
+            saida.append(m.group(2).split(" · ")[0].strip())
+    return saida
+
+
+def briefing(saida: dict, hoje: dt.date) -> list[dict]:
+    """As frases do JARVIS. Cada uma com tipo, texto e para onde leva. Frase sem conteúdo não entra."""
+    semana = hoje - dt.timedelta(days=7)
+    frases = []
+    cats = {c["slug"]: c["itens"] for c in saida["categorias"]}
+    # estudando: métodos em rascunho e temas com fontes
+    estudando = []
+    for p in sorted((RAIZ / "metodos").glob("*/")) if (RAIZ / "metodos").is_dir() else []:
+        if p.name.startswith("_"):
+            continue
+        pb = p / "PLAYBOOK.md"; fontes = p / "fontes.md"
+        dados, _ = frontmatter(pb.read_text(encoding="utf-8", errors="ignore")) if pb.exists() else ({}, "")
+        tema = dados.get("tema") or p.name.replace("-", " ")
+        aprovadas = lidas = 0
+        if fontes.exists():
+            txt = fontes.read_text(encoding="utf-8", errors="ignore")
+            aprovadas = len(re.findall(r"^\| \[x\]", txt, re.M | re.I))
+        fichas = RAIZ / "conhecimento" / "fontes" / p.name
+        lidas = len(list(fichas.glob("*.md"))) if fichas.is_dir() else 0
+        if dados.get("status", "rascunho") == "rascunho" or lidas:
+            det = f": {aprovadas} fontes aprovadas, {lidas} já lidas" if (aprovadas or lidas) else ""
+            estudando.append((tema, det, str(pb.relative_to(RAIZ)) if pb.exists() else ""))
+    for tema, det, cam in estudando[:2]:
+        frases.append({"tipo": "estudando", "texto": f"Estamos estudando {tema}{det}.", "abrir": cam, "tela": "metodos"})
+    # aprendendo: lições e regras dos últimos 7 dias
+    licoes = []
+    for arq in list((RAIZ / "agentes").glob("*/memoria.md")) + list((RAIZ / "aprendizado").glob("*.md")):
+        for l in linhas_datadas(arq, semana):
+            licoes.append(l)
+    for l in licoes[:2]:
+        l = limpar_md(l)
+        if len(l) > 160:
+            l = l[:157].rsplit(" ", 1)[0] + "…"
+        frases.append({"tipo": "aprendendo", "texto": f"Aprendemos esta semana: {l.rstrip('.')}.", "tela": "regras"})
+    # time e especialidades, por origem
+    pessoas = len([i for i in cats.get("time", []) if (i.get("estado") or "") == "ativo"])
+    esp = cats.get("especialidades", [])
+    fab = len([i for i in esp if i["origem"] == "fabrica"]); forn = len([i for i in esp if i["origem"] == "fornecedor"]); emp = len([i for i in esp if i["origem"] == "empresa"])
+    partes = []
+    if fab: partes.append(f"{fab} vieram com o framework")
+    if forn: partes.append(f"{forn} trouxemos de fornecedores")
+    if emp: partes.append(f"{emp} aprendemos aqui")
+    if pessoas or esp:
+        frases.append({"tipo": "time", "texto": f"O time tem {pessoas} pessoas e sabe fazer {len(esp)} coisas" + (": " + ", ".join(partes) if partes else "") + ".", "tela": "especialidades"})
+    # fizemos: casos e entregas da semana
+    feitos = [i for i in cats.get("casos", []) + cats.get("entregas", []) if i["modificado"][:10] >= semana.isoformat()]
+    feitos.sort(key=lambda i: i["modificado"], reverse=True)
+    if feitos:
+        nomes = " e ".join(f"“{i['titulo']}”" for i in feitos[:2])
+        frases.append({"tipo": "fizemos", "texto": f"Nos últimos dias entregamos {nomes}" + (f" e mais {len(feitos) - 2}" if len(feitos) > 2 else "") + ".", "abrir": feitos[0]["caminho"], "tela": "entregas"})
+    # momento do negócio: escrito pela CEO no fechamento
+    if saida["painel"].get("onde_estamos"):
+        texto = re.sub(r"[*`]", "", saida["painel"]["onde_estamos"]).split("\n")[0].strip()
+        if texto:
+            frases.append({"tipo": "momento", "texto": texto if texto.endswith(".") else texto + ".", "abrir": "memoria/estado.md"})
+    # revisões vencendo
+    rev = saida["painel"].get("revisar", [])
+    if rev:
+        frases.append({"tipo": "revisar", "texto": f"{len(rev)} conhecimento(s) vence(m) nos próximos 14 dias; o mais urgente é “{rev[0]['titulo']}”.", "abrir": rev[0]["caminho"]})
+    return frases
 
 
 def frontmatter(texto: str) -> tuple[dict, str]:
@@ -130,6 +216,7 @@ def listar() -> dict:
                     "nucleo": str(p.relative_to(RAIZ)).startswith(".lmdf/"),
                     "fonte": dados.get("fonte", ""),
                     "confianca": dados.get("confianca", ""),
+                    "origem": origem_de(str(p.relative_to(RAIZ))),
                 }
                 if slug == "time":
                     item["cargo"] = dados.get("cargo", ""); item["sigla"] = dados.get("sigla", ""); item["nome"] = dados.get("nome", "")
@@ -155,9 +242,12 @@ def listar() -> dict:
     if pedidos.exists():
         try:
             lista = json.loads(pedidos.read_text(encoding="utf-8"))
-            saida["painel"]["pedidos_abertos"] = [p for p in lista if p.get("status") not in ("feito", "cancelado")][:8]
+            abertos = [p for p in lista if p.get("status") not in ("feito", "cancelado")]
+            saida["painel"]["pedidos_abertos"] = abertos[:8]
+            saida["painel"]["preciso_de_voce"] = [p for p in abertos if (p.get("dono") or "").lower().startswith("fundador") or p.get("status") == "aguardando-aprovado"][:6]
         except json.JSONDecodeError:
             pass
+    saida["painel"]["origens"] = {o: len([i for i in todos if i["origem"] == o]) for o in ("fabrica", "fornecedor", "empresa")}
     ident = RAIZ / "empresa" / "0-identidade.md"
     if ident.exists():
         m = re.search(r"\*\*Empresa:\*\*\s*(.+)", ident.read_text(encoding="utf-8", errors="ignore"))
@@ -166,6 +256,7 @@ def listar() -> dict:
         m = re.search(r"\*\*Fundador e Presidente:\*\*\s*(.+)", ident.read_text(encoding="utf-8", errors="ignore"))
         if m and "a definir" not in m.group(1):
             saida["fundador"] = m.group(1).strip()
+    saida["briefing"] = briefing(saida, hoje)
     return saida
 
 
@@ -186,6 +277,10 @@ class Handler(SimpleHTTPRequestHandler):
 
     def log_message(self, *a):  # silêncio
         pass
+
+    def end_headers(self):
+        self.send_header("Cache-Control", "no-store")  # os arquivos mudam a cada atualização do framework
+        super().end_headers()
 
     def _json(self, dados, status=200):
         corpo = json.dumps(dados, ensure_ascii=False).encode("utf-8")

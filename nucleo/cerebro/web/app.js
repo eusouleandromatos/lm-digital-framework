@@ -28,7 +28,7 @@ async function carregar() {
 
 function render() {
   const tela = $("#tela"); tela.innerHTML = "";
-  document.querySelectorAll(".rail-btn[data-ir], .abas [data-ir]").forEach(b => b.classList.toggle("ativo", b.dataset.ir === TELA));
+  document.querySelectorAll(".dock [data-ir]").forEach(b => b.classList.toggle("ativo", b.dataset.ir === TELA));
   const q = $("#busca").value.trim().toLowerCase();
   if (q) return renderBusca(tela, q);
   if (TELA === "inicio") return renderInicio(tela);
@@ -37,48 +37,80 @@ function render() {
 }
 
 function saudacao() { const h = new Date().getHours(); return h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite"; }
+const ORIGEM = { fabrica: ["Veio com o framework", "#8a93a8"], fornecedor: ["Trouxemos de fornecedor", "#f5c542"], empresa: ["Aprendemos aqui", "#4f8cff"] };
+let FILTRO = "tudo", FALADO = false;
 
 function renderInicio(tela) {
-  const p = DADOS.painel, g = el("div", "grade");
-  const nome = (DADOS.fundador || "Fundador").split(" ")[0];
-  const semanaN = p.semana.length, total = p.total || 1;
-  const pontos = Array.from({ length: 9 }, (_, i) => [20 + i * 44, 120 - Math.round(30 + 60 * Math.abs(Math.sin(i * 1.3 + semanaN)))]);
-  const path = pontos.map((pt, i) => (i ? "L" : "M") + pt.join(" ")).join(" ");
-  const hero = el("div", "bloco b-hero", `<div class="hero-orbe" id="hero-orbe"></div><div class="hero-txt"><div class="sub">${saudacao()},</div><h1>${esc(nome)}</h1><p class="frase">${esc(DADOS.empresa)} · ${p.total} documentos de conhecimento. ${semanaN ? semanaN + " novos ou revisados nos últimos 7 dias." : "Nada novo nos últimos 7 dias."}</p><div class="hero-dica">Fale com a CEO no Claude Code; aqui você vê o que a empresa já sabe.</div></div>`);
-  g.appendChild(hero);
+  const p = DADOS.painel, nome = (DADOS.fundador || "Fundador").split(" ")[0];
   const hoje = new Date();
-  g.appendChild(el("div", "bloco b-data", `<div class="dia">${hoje.toLocaleDateString("pt-BR", { day: "2-digit", month: "long" })}</div><div class="sub">${hoje.toLocaleDateString("pt-BR", { weekday: "long" })}</div><div class="grande">${p.total}</div><div class="sub">coisas que a empresa sabe</div>`));
-  const cats = [["metodos", "Métodos"], ["especialidades", "Especialidades"], ["casos", "Casos"], ["notas", "Notas"]];
-  cats.forEach(([s, t], i) => {
-    const n = p.por_categoria[s] || 0, pct = Math.min(100, Math.round(100 * n / total));
-    g.appendChild(el("div", "bloco b-num", `<div class="sub">${t}</div><div class="num">${n}</div><div class="sub">${pct}% do acervo</div>
-      <svg class="anel" viewBox="0 0 84 84"><defs><linearGradient id="g2" x1="0" x2="1"><stop offset="0" stop-color="${PALETAS[i][1]}"/><stop offset="1" stop-color="#fff"/></linearGradient></defs><circle class="tr" cx="42" cy="42" r="35"/><circle class="pr" cx="42" cy="42" r="35" style="--ate:${220 - 220 * pct / 100}"/></svg>`));
-  });
-  const semana = el("div", "bloco b-lista", `<div class="sub">Aprendido esta semana</div><ul class="lista"></ul>`);
-  const ul = $("ul", semana);
-  if (!p.semana.length) ul.appendChild(el("li", "", `<span class="m">Nada novo nos últimos 7 dias.</span>`));
-  p.semana.slice(0, 7).forEach(i => { const li = el("li", "", `<span class="pt" style="background:${paleta(i.titulo)[1]}"></span><span class="t">${esc(i.titulo)}</span><span class="m">${dataBR(i.modificado)}</span>`); li.onclick = () => abrir(i.caminho); ul.appendChild(li); });
-  g.appendChild(semana);
-  const rev = el("div", "bloco b-lista", `<div class="sub">Para revisar</div><ul class="lista"></ul>`);
-  const ul2 = $("ul", rev);
-  if (!p.revisar.length) ul2.appendChild(el("li", "", `<span class="m">Nenhum documento vence nos próximos 14 dias.</span>`));
-  p.revisar.forEach(i => { const li = el("li", "", `<span class="pt" style="background:var(--ambar)"></span><span class="t">${esc(i.titulo)}</span><span class="tag ${i.revisar_em < new Date().toISOString().slice(0, 10) ? "alerta" : "andamento"}">${dataBR(i.revisar_em)}</span>`); li.onclick = () => abrir(i.caminho); ul2.appendChild(li); });
-  g.appendChild(rev);
-  if (p.onde_estamos) g.appendChild(el("div", "bloco b-lista onde", `<div class="sub">Onde estamos</div><div class="doc-mini">${markdown(p.onde_estamos)}</div>`));
-  if (p.pedidos_abertos) {
-    const ped = el("div", "bloco b-lista", `<div class="sub">Pedidos abertos</div><ul class="lista"></ul>`);
-    const ul3 = $("ul", ped);
-    p.pedidos_abertos.forEach(x => ul3.appendChild(el("li", "", `<span class="pt" style="background:${x.status === "aguardando-aprovado" ? "var(--ambar)" : "var(--azul)"}"></span><span class="t">${esc(x.titulo)}</span><span class="m">${esc(x.dono)}</span>`)));
-    g.appendChild(ped);
+  const data = hoje.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
+  const hud = el("section", "hud");
+  hud.innerHTML = `
+    <div class="hud-orbe"><div class="hring a1"></div><div class="hring a2"></div><div class="hring a3"></div><div class="hud-orbe-core" id="hero-orbe"></div></div>
+    <div class="hud-fala">
+      <h1 class="fala-titulo">${saudacao()}, ${esc(nome)}.</h1>
+      <p class="fala-sub">Hoje é ${esc(data)}. <strong>O que vamos operar hoje?</strong></p>
+      <div class="fala-linhas" id="fala-linhas"></div>
+      <div class="fala-acoes"><button class="chip" id="btn-ouvir">▶ Ouvir</button><span class="fala-origem">Tudo o que digo vem dos arquivos da empresa.</span></div>
+    </div>`;
+  tela.appendChild(hud);
+  requestAnimationFrame(() => { const o = $("#hero-orbe"); if (o && typeof montarOrbe === "function") montarOrbe(o, { colors: ["#9c43fe", "#4cc2e9", "#101499"], hoverIntensity: 1, trail: 1, rotateOnHover: true, followCursor: true, backgroundColor: "#0b0f1a" }); });
+  digitar(DADOS.briefing || []);
+  $("#btn-ouvir").onclick = falar;
+
+  // preciso de você
+  const pv = p.preciso_de_voce || [];
+  if (pv.length) {
+    const b = el("section", "bloco precisa", `<div class="sub">Preciso de você em ${pv.length} coisa${pv.length > 1 ? "s" : ""}</div><div class="precisa-lista"></div>`);
+    const l = $(".precisa-lista", b);
+    pv.forEach(x => { const it = el("button", "precisa-item", `<span class="pt" style="background:${x.status === "aguardando-aprovado" ? "var(--ambar)" : "var(--azul)"}"></span><span>${esc(x.titulo)}</span><small>copiar ordem</small>`); it.onclick = () => copiar(`Roberta, sobre o pedido ${x.id}: ${x.titulo}. `, it); l.appendChild(it); });
+    tela.appendChild(b);
   }
-  const porDia = {}; p.semana.forEach(i => { porDia[i.modificado.slice(0, 10)] = (porDia[i.modificado.slice(0, 10)] || 0) + 1; });
-  const dias = Array.from({ length: 7 }, (_, k) => { const d = new Date(); d.setDate(d.getDate() - (6 - k)); return d.toISOString().slice(0, 10); });
-  const mx = Math.max(1, ...dias.map(d => porDia[d] || 0));
-  g.appendChild(el("div", "bloco b-cheio", `<div class="sub">Atividade da semana</div><div class="barras">${dias.map((d, k) => `<div class="barra"><i style="--h:${Math.max(8, 100 * (porDia[d] || 0) / mx)}px;animation-delay:${k * .08}s"></i>${["dom", "seg", "ter", "qua", "qui", "sex", "sáb"][new Date(d + "T12:00").getDay()]}</div>`).join("")}</div>`));
-  tela.appendChild(g);
-  requestAnimationFrame(() => { const o = $("#hero-orbe"); if (o && typeof montarOrbe === "function") montarOrbe(o, { colors: ["#9c43fe", "#4cc2e9", "#101499"], hoverIntensity: 1, trail: 1, rotateOnHover: true, followCursor: true, backgroundColor: "#121a2c" }); });
-  DADOS.categorias.filter(c => c.itens.length).forEach(c => tela.appendChild(fileira(c, false)));
+  // três portas
+  const portas = el("section", "portas");
+  [["especialidades", "O que sabemos fazer", "Especialidades e cargos prontos para usar"], ["metodos", "O que estamos aprendendo", "Métodos em estudo, descobertas e lições"], ["casos", "O que já fizemos", "Casos e trabalhos entregues, com resultado"]].forEach(([slug, t, s], k) => {
+    const n = slug === "metodos" ? (p.por_categoria.metodos || 0) + (p.por_categoria.notas || 0) + (p.por_categoria.regras || 0) : slug === "casos" ? (p.por_categoria.casos || 0) + (p.por_categoria.entregas || 0) : p.por_categoria.especialidades || 0;
+    const c = el("button", "porta", `<div class="porta-ico">${ICONES[["spark", "compass", "trophy"][k]]}</div><h3>${t}</h3><p>${s}</p><span class="porta-n">${n}</span>`);
+    c.onclick = () => { TELA = slug; render(); window.scrollTo({ top: 0, behavior: "smooth" }); };
+    portas.appendChild(c);
+  });
+  tela.appendChild(portas);
+  // origem do conhecimento
+  const o = p.origens || {}; const tot = (o.fabrica || 0) + (o.fornecedor || 0) + (o.empresa || 0) || 1;
+  const org = el("section", "bloco origem-bloco", `<div class="sub">De onde vem o que a empresa sabe</div>
+    <div class="origem-barra">${["fabrica", "fornecedor", "empresa"].map(k => `<i style="width:${100 * (o[k] || 0) / tot}%;background:${ORIGEM[k][1]}"></i>`).join("")}</div>
+    <div class="origem-legenda">${["fabrica", "fornecedor", "empresa"].map(k => `<span><b style="background:${ORIGEM[k][1]}"></b>${ORIGEM[k][0]} · ${o[k] || 0}</span>`).join("")}</div>`);
+  tela.appendChild(org);
+  DADOS.categorias.filter(c => c.itens.length && ["metodos", "casos", "notas", "regras"].includes(c.slug)).forEach(c => tela.appendChild(fileira(c, false)));
 }
+
+function digitar(frases) {
+  const box = $("#fala-linhas"); if (!box) return;
+  if (!frases.length) { box.appendChild(el("p", "fala-linha", "A empresa ainda está começando. Peça o primeiro trabalho à CEO no Claude Code e eu passo a contar aqui o que estamos aprendendo.")); return; }
+  let i = 0;
+  const proxima = () => {
+    if (i >= frases.length) return;
+    const f = frases[i++]; const p = el("p", "fala-linha " + f.tipo); box.appendChild(p);
+    if (f.abrir) { p.classList.add("link"); p.onclick = () => abrir(f.abrir); } else if (f.tela) { p.classList.add("link"); p.onclick = () => { TELA = f.tela; render(); }; }
+    const txt = f.texto; let k = 0;
+    const tick = () => { k = Math.min(txt.length, k + 3); p.textContent = txt.slice(0, k); if (k < txt.length) setTimeout(tick, 12); else setTimeout(proxima, 220); };
+    tick();
+  };
+  proxima();
+}
+
+function falar() {
+  if (!("speechSynthesis" in window)) return;
+  if (FALADO) { speechSynthesis.cancel(); FALADO = false; $("#btn-ouvir").textContent = "▶ Ouvir"; return; }
+  const nome = (DADOS.fundador || "").split(" ")[0];
+  const texto = [`${saudacao()}, ${nome}. O que vamos operar hoje?`, ...(DADOS.briefing || []).map(f => f.texto)].join(" ");
+  const u = new SpeechSynthesisUtterance(texto.replace(/[“”`*]/g, "")); u.lang = "pt-BR"; u.rate = 1.02;
+  const voz = speechSynthesis.getVoices().find(v => /pt[-_]BR/i.test(v.lang)); if (voz) u.voice = voz;
+  u.onend = () => { FALADO = false; $("#btn-ouvir").textContent = "▶ Ouvir"; };
+  FALADO = true; $("#btn-ouvir").textContent = "■ Parar"; speechSynthesis.speak(u);
+}
+
+function copiar(texto, botao) { navigator.clipboard?.writeText(texto).then(() => { const s = botao.querySelector("small"); if (s) { s.textContent = "copiado, cole na conversa com a CEO"; setTimeout(() => s.textContent = "copiar ordem", 2500); } }); }
 
 /* agrupa itens com o mesmo prefixo (ex.: 58 skills "clickmax-*") num cartão só */
 function agrupar(cat) {
@@ -97,10 +129,16 @@ function fileira(cat, toda) {
   const f = el("section", "fileira");
   const topo = el("div", "fileira-topo", `<h2>${esc(cat.titulo)}<small>${cat.itens.length}</small></h2>`);
   if (!toda) { const b = el("button", "ver", "ver tudo →"); b.onclick = () => { TELA = cat.slug; render(); window.scrollTo({ top: 0, behavior: "smooth" }); }; topo.appendChild(b); }
+  if (toda) {
+    const chips = el("div", "chips");
+    [["tudo", "Tudo"], ["fabrica", "Veio com o framework"], ["fornecedor", "De fornecedor"], ["empresa", "Aprendemos aqui"]].forEach(([k, t]) => { const b = el("button", "chip" + (FILTRO === k ? " ativo" : ""), t); b.onclick = () => { FILTRO = k; render(); }; chips.appendChild(b); });
+    topo.appendChild(chips);
+  }
   f.appendChild(topo);
   const t = el("div", "trilho" + (toda ? " grade-toda" : ""));
-  if (!cat.itens.length) t.appendChild(el("div", "vazio", "Ainda não há nada aqui. Vai aparecer conforme a empresa aprender."));
-  const itens = agrupar(cat);
+  let itens = agrupar(cat);
+  if (toda && FILTRO !== "tudo") itens = itens.filter(i => (i.origem || (i.itens && i.itens[0].origem)) === FILTRO);
+  if (!itens.length) t.appendChild(el("div", "vazio", "Ainda não há nada aqui. Vai aparecer conforme a empresa aprender."));
   (toda ? itens : itens.slice(0, 12)).forEach((i, k) => t.appendChild(cartao(i, cat, k)));
   f.appendChild(t);
   return f;
@@ -111,9 +149,10 @@ function cartao(i, cat, k) {
   const c = el("article", "cartao");
   c.style.animationDelay = (k * 0.04) + "s";
   const capa = i.capa ? `<img src="/arquivo?p=${encodeURIComponent(i.capa)}" alt="">` : "";
-  c.innerHTML = `<div class="capa" style="--cor-a:${a};--cor-b:${b}">${capa}<div class="ico">${ICONES[cat.icone] || ""}</div><span class="cat">${esc(cat.titulo)}${i.nucleo ? " · núcleo" : ""}</span></div>
+  const org = i.origem || (i.itens && i.itens[0].origem) || "empresa";
+  c.innerHTML = `<div class="faixa" style="background:${ORIGEM[org][1]}" title="${ORIGEM[org][0]}"></div><div class="capa" style="--cor-a:${a};--cor-b:${b}">${capa}<div class="ico">${ICONES[cat.icone] || ""}</div><span class="cat">${esc(cat.titulo)}</span></div>
     <div class="cartao-corpo"><h3>${esc(i.titulo)}</h3><p>${esc(i.resumo)}</p>
-    <div class="rodape"><span>${i.estado ? `<span class="tag ${classeEstado(i.estado)}">${esc(i.estado)}</span>` : esc(i.dono)}</span><span>${dataBR(i.data)}</span></div></div>`;
+    <div class="rodape"><span>${i.estado ? `<span class="tag ${classeEstado(i.estado)}">${esc(i.estado)}</span>` : esc(i.dono)}</span><span title="${ORIGEM[org][0]}">${ORIGEM[org][0].replace("Veio com o framework", "framework").replace("Trouxemos de fornecedor", "fornecedor").replace("Aprendemos aqui", "aprendido aqui")} · ${dataBR(i.data)}</span></div></div>`;
   c.onclick = () => i.grupo ? abrirGrupo(i, cat) : abrir(i.caminho);
   return c;
 }
@@ -188,14 +227,23 @@ function markdown(src) {
 }
 
 /* ---------- eventos ---------- */
-document.querySelectorAll(".rail-btn[data-ir], .abas [data-ir]").forEach(b => b.onclick = () => { TELA = b.dataset.ir; $("#busca").value = ""; render(); window.scrollTo({ top: 0, behavior: "smooth" }); });
-$("#btn-atualizar").onclick = carregar;
+document.querySelectorAll(".dock [data-ir]").forEach(b => b.onclick = () => { TELA = b.dataset.ir; $("#busca").value = ""; render(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+$("#btn-ajuda").onclick = () => {
+  const o = el("div", "ajuda", `<div class="ajuda-caixa"><h2>Como usar o Second Brain</h2>
+  <ol><li><b>O orbe fala com você.</b> Ao abrir, ele conta o que a empresa está estudando, aprendendo e fazendo, e o que precisa de você. Tudo vem dos arquivos; nada é inventado.</li>
+  <li><b>Três portas:</b> o que sabemos fazer, o que estamos aprendendo e o que já fizemos.</li>
+  <li><b>Cada cartão tem uma cor na borda:</b> cinza veio com o framework, amarelo veio de fornecedor, azul foi aprendido aqui.</li>
+  <li><b>Clique num cartão</b> para ler. O sumário à esquerda leva às partes do texto.</li>
+  <li><b>Para operar</b>, fale com a CEO no Claude Code. "Copiar ordem" deixa o pedido pronto para colar lá.</li></ol>
+  <button class="chip ativo" id="ajuda-fechar">Entendi</button></div>`);
+  document.body.appendChild(o); $("#ajuda-fechar", o).onclick = () => o.remove(); o.onclick = e => { if (e.target === o) o.remove(); };
+};
 $("#busca").addEventListener("input", () => render());
 document.addEventListener("keydown", e => { if (e.key === "Escape") fechar(); if (e.key === "/" && document.activeElement !== $("#busca")) { e.preventDefault(); $("#busca").focus(); } });
 document.querySelectorAll("[data-fechar]").forEach(x => x.onclick = fechar);
 setInterval(() => { $("#relogio").textContent = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }); }, 1000);
 $("#relogio").textContent = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
-function rota() { const h = new URLSearchParams(location.hash.slice(1)); if (h.get("tela")) TELA = h.get("tela"); if (DADOS) render(); if (h.get("doc")) abrir(h.get("doc")); }
+function rota() { const h = new URLSearchParams(location.hash.slice(1)); if (h.get("tela")) TELA = h.get("tela"); if (h.get("origem")) FILTRO = h.get("origem"); if (DADOS) render(); if (h.get("doc")) abrir(h.get("doc")); }
 window.addEventListener("hashchange", rota);
 carregar().then(rota);
 setInterval(carregar, 60000);
