@@ -16,6 +16,7 @@ Comandos:
     python3 .lmdf/lmdf.py sincronizar         religa as skills em .claude/skills e .agents/skills
     python3 lmdf.py verificar-pacotes         (no repositório-fonte) valida os pacotes, lista informação vencida e refaz o índice
     python3 .lmdf/lmdf.py status              versão, áreas e skills
+    python3 .lmdf/lmdf.py cerebro             abre o Second Brain (painel do que a empresa sabe) em localhost:4777
 
 Regra: tudo o que é da empresa (empresa/, memoria/, conhecimento/, aprendizado/, agentes/,
 organizacao/, skills/) é da empresa. O instalador cria essas pastas uma vez e depois não toca mais nelas.
@@ -739,6 +740,17 @@ def instalar_requisitos(faltam: list[tuple]) -> None:
         print(f"  {'instalado' if r.returncode == 0 and shutil.which(cmd) else 'não instalou; rode à mão: ' + comando}")
 
 
+def cmd_cerebro(a) -> int:
+    """Abre o Second Brain da empresa em localhost (servidor em .lmdf/cerebro/servidor.py)."""
+    import subprocess
+    destino = destino_de(a.pasta)
+    servidor = destino / ".lmdf" / "cerebro" / "servidor.py"
+    if not servidor.exists():
+        return erro("o Second Brain não está nesta instalação. Rode: python3 .lmdf/lmdf.py atualizar")
+    args = [sys.executable, str(servidor), "--porta", str(a.porta)] + (["--sem-abrir"] if a.sem_abrir else [])
+    return subprocess.run(args, cwd=str(destino)).returncode
+
+
 def cmd_requisitos(a) -> int:
     faltam = verificar_requisitos()
     if a.instalar and faltam:
@@ -816,6 +828,8 @@ def cmd_instalar(a) -> int:
         copiar_se_nao_existe(modelos / rel, destino / rel)
     if (nucleo / "ganchos").is_dir():
         trocar(nucleo / "ganchos", destino / ".lmdf" / "ganchos")
+    if (nucleo / "cerebro").is_dir():
+        trocar(nucleo / "cerebro", destino / ".lmdf" / "cerebro")
 
     gravar_cadastro(destino, respostas)
     gerar_catalogo(destino)
@@ -831,6 +845,11 @@ def cmd_instalar(a) -> int:
     print(f"- Áreas instaladas: {', '.join(areas_instaladas(destino))}")
     print(f"- Skills ligadas: {criados // 2}")
     print(f"Próximo passo: cd {destino} && claude  e peça o primeiro trabalho (a entrevista completa, /entrevista-inicial, é opcional)")
+    print(f"Second Brain (o painel do que a empresa sabe): python3 {destino}/.lmdf/lmdf.py cerebro")
+    if not a.sim and perguntar("Abrir o Second Brain no navegador agora? (s/n)", "s", False).lower().startswith("s"):
+        import subprocess
+        print("Abrindo em http://localhost:4777 (Ctrl+C para parar)")
+        subprocess.run([sys.executable, str(destino / ".lmdf" / "cerebro" / "servidor.py")], cwd=str(destino))
     return 0
 
 
@@ -872,6 +891,8 @@ def cmd_atualizar(a) -> int:
         (destino / pasta).mkdir(parents=True, exist_ok=True)
     if (origem / "nucleo" / "ganchos").is_dir():
         trocar(origem / "nucleo" / "ganchos", destino / ".lmdf" / "ganchos")
+    if (origem / "nucleo" / "cerebro").is_dir():
+        trocar(origem / "nucleo" / "cerebro", destino / ".lmdf" / "cerebro")
     gerar_catalogo(destino)
     if not gerar_catalogo_de_skills(destino):
         avisos.append("organizacao/catalogo-de-skills.md não tem as marcas do trecho do núcleo "
@@ -1056,6 +1077,8 @@ def main() -> int:
         s = sub.add_parser(nome); s.add_argument("--pasta")
     s = sub.add_parser("atualizar"); s.add_argument("--pasta")
     s.add_argument("--aplicar-ajustes", action="store_true", help="troca as linhas antigas que contradizem a Constituição")
+    s = sub.add_parser("cerebro", help="abre o Second Brain da empresa em localhost"); s.add_argument("--pasta")
+    s.add_argument("--porta", type=int, default=4777); s.add_argument("--sem-abrir", action="store_true")
     s = sub.add_parser("requisitos", help="confere o que a máquina precisa ter (git, claude, gh, yt-dlp...)")
     s.add_argument("--instalar", action="store_true", help="instala o que falta pelo brew ou pipx")
     s = sub.add_parser("salvar", help="guarda a empresa no git (um commit)"); s.add_argument("--pasta")
@@ -1072,7 +1095,7 @@ def main() -> int:
     return {"instalar": cmd_instalar, "atualizar": cmd_atualizar, "areas": cmd_areas,
             "sincronizar": cmd_sincronizar, "status": cmd_status,
             "nichos": cmd_nichos, "verificar-pacotes": cmd_verificar_pacotes,
-            "salvar": cmd_salvar, "pedidos": cmd_pedidos, "requisitos": cmd_requisitos}[a.comando](a)
+            "salvar": cmd_salvar, "pedidos": cmd_pedidos, "requisitos": cmd_requisitos, "cerebro": cmd_cerebro}[a.comando](a)
 
 
 if __name__ == "__main__":

@@ -243,3 +243,15 @@ AgentIA (entregas/diretoria/2026-12-01-auditoria-subagentes-vs-skills.md).
 - **Distribuição.** Repositório público para leitura; a instalação pede um código (`--codigo` ou pergunta; hash no
   instalador). LICENSE própria (uso a quem recebeu o código; sem redistribuição nem produto derivado).
 - Medição antes e depois: ver docs/medicao-2.0.md.
+
+## 2026-12-01 · Versão 2.1.0 · Second Brain
+
+- **Pedido do Fundador:** um painel visual, estilo Netflix, com movimento, de tudo o que a empresa aprendeu, que já vem
+  na instalação e roda em localhost.
+- `python3 .lmdf/lmdf.py cerebro` sobe `.lmdf/cerebro/servidor.py` (só biblioteca padrão, só 127.0.0.1, só leitura) em
+  http://localhost:4777. O instalador pergunta no fim se abre agora.
+- Lê a própria pasta: métodos (playbooks), especialidades e cargos, casos, notas com fonte, regras aprendidas, time,
+  empresa, entregas. Início com saudação, totais, aprendido na semana, para revisar, onde estamos, pedidos abertos e
+  atividade. Fileiras por categoria, cartões com capa gerada (gradiente por título) ou `capa:` do cabeçalho, busca,
+  leitor com sumário, metadados e links entre documentos. Rotas: `#tela=<slug>` e `#doc=<caminho>`.
+- Nunca serve `cofre/`, `.env` nem `.git`.
