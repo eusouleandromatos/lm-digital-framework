@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prospecção · {{EMPRESA}}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/web/vp-tokens.css">
+<link rel="stylesheet" href="/web/vp-base.css">
+<link rel="stylesheet" href="/web/identity.css">
+<link rel="stylesheet" href="/web/crm.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" aria-label="Menu">
+    <div class="brand"><span class="brand__mark">{{INICIAIS}}</span><div><b>{{EMPRESA}}</b><small>Escritório do time</small></div></div>
+    <nav class="nav" id="nav"></nav>
+    <div class="sidebar__foot"><span class="avatar">{{INICIAIS}}</span><div><b>{{FUNDADOR}}</b><small>Fundador</small></div></div>
+  </aside>
+
+  <div class="topbar"><b id="topTitle">Prospecção</b><a href="/">Escritório</a><a href="#agenda" data-view-link="agenda">Agenda</a></div>
+
+  <main class="main" id="main"></main>
+</div>
+
+<button class="fab" id="fab" aria-label="Novo prospect"></button>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<div id="layer"></div>
+
+<script src="/web/crm.js"></script>
+</body>
+</html>

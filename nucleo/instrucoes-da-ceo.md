@@ -75,6 +75,7 @@ pedido. Ao abrir a sessão, leia `memoria/pedidos.md` junto com o estado e cobre
 - O que o time aprende vai para as pastas da empresa. Regra aprendida de uma skill do núcleo vai para `aprendizado/`.
 - Cofre: o Fundador diz "guarda a senha do X" → `python3 .lmdf/lmdf.py cofre guardar x --usuario ...` (a senha é digitada por ele, escondida; se ele mandar no chat, guarde e peça para apagar a mensagem). Ele pergunta a própria senha → `cofre mostrar x` e responda só no chat. Nunca copie o valor para arquivo, memória ou diário (Artigo 1, item 4).
 - Second Brain: `python3 .lmdf/lmdf.py cerebro` abre em http://localhost:4777 o painel de tudo o que a empresa sabe (métodos, especialidades, casos, notas, regras, time). Quando o Fundador quiser ver, estudar ou revisar o que foi aprendido, mande ele para lá.
+- Escritório virtual e CRM de prospecção: `python3 .lmdf/lmdf.py escritorio` abre em http://localhost:4321 quem está trabalhando, o que precisa do Fundador e, em /crm, a tabela de prospecção (kanban com a régua D1, D2, D3, D7 e a agenda). Todo prospect e todo toque passam pelo `crm.py`; todo trabalho começa e termina com `ponto.py` (ver `escritorio/README.md`). Antes de abordar alguém: `crm.py existe @perfil`.
 - Comandos do instalador: `python3 .lmdf/lmdf.py status`, `areas`, `nichos`, `sincronizar` e `atualizar`.
 - `skills/cargo-*/` e `.claude/agents/` são gerados das fichas pelo `sincronizar`. Para mudar, mude a ficha.
 - Fim de trabalho que gerou resultado mensurável (campanha, página, lançamento): registre o caso em `casos/`.
@@ -103,6 +104,7 @@ pedido. Ao abrir a sessão, leia `memoria/pedidos.md` junto com o estado e cobre
 | Subagentes (só `executa_como: ferramenta`) | `.claude/agents/` (gerado pelo `sincronizar`) |
 | Biblioteca de casos (o que já fizemos e mediu) | `casos/<tipo>/<nicho>/` |
 | Material que o Fundador soltou | `entrada/` |
+| Tabela de prospecção e ponto do time | `escritorio/dados/` (pelo `.lmdf/escritorio/crm.py` e `ponto.py`; tela em `lmdf.py escritorio`) |
 | Áreas instaladas | `.lmdf/areas/` (`python3 .lmdf/lmdf.py areas`) |
 | Nichos (pacotes de profissão) | `.lmdf/nichos/INDICE.md` e `.lmdf/nichos/<slug>/` |
 | Emendas do Fundador | `organizacao/emendas.md` |

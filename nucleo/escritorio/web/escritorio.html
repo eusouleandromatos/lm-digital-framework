@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Escritório · {{EMPRESA}}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/web/vp-tokens.css">
+<link rel="stylesheet" href="/web/vp-base.css">
+<link rel="stylesheet" href="/web/identity.css">
+<link rel="stylesheet" href="/web/crm.css">
+<link rel="stylesheet" href="/web/escritorio.css">
+</head>
+<body data-view="escritorio">
+<div class="app">
+  <aside class="sidebar" aria-label="Menu">
+    <div class="brand"><span class="brand__mark">{{INICIAIS}}</span><div><b>{{EMPRESA}}</b><small>Escritório do time</small></div></div>
+    <nav class="nav" id="nav"></nav>
+    <div class="sidebar__foot"><span class="avatar">{{INICIAIS}}</span><div><b>{{FUNDADOR}}</b><small>Fundador</small></div></div>
+  </aside>
+
+  <div class="topbar"><b>Escritório</b><a href="/crm">Prospecção</a><a href="/crm#agenda">Agenda</a></div>
+
+  <main class="main office-main" id="main">
+    <header class="page-head">
+      <div><h1>Escritório</h1><p id="subtitulo">Quem está trabalhando agora, o que vem a seguir e o que precisa de você</p></div>
+      <div class="actions">
+        <span class="live" id="live"><i></i>ao vivo</span>
+        <a class="btn btn--secondary" href="/crm">Abrir CRM</a>
+        <a class="btn btn--primary" href="/crm" id="btnCaixa">Caixa de aprovação</a>
+      </div>
+    </header>
+
+    <section class="office-stats" id="stats" aria-label="Agora"></section>
+
+    <div class="office-body">
+      <section class="office-map" aria-label="A empresa por dentro">
+        <div class="office-map__head">
+          <span class="eyebrow">A empresa por dentro</span>
+          <div class="segmented" role="group" aria-label="Visão">
+            <button data-visao="mapa" aria-pressed="true">Mapa</button>
+            <button data-visao="salas" aria-pressed="false">Salas</button>
+          </div>
+        </div>
+        <div class="live-map" id="mapa"><canvas id="cv"></canvas><div class="live-map__layer" id="camada"></div></div>
+        <div class="rooms" id="salas" hidden></div>
+      </section>
+
+      <aside class="office-side">
+        <div class="block"><span class="eyebrow">Precisa de você</span><div class="actions-list" id="precisa"></div></div>
+        <div class="block"><span class="eyebrow">Hoje no escritório</span><ol class="routines" id="rotinas"></ol><p class="routines__note" id="ciclos"></p></div>
+      </aside>
+    </div>
+  </main>
+</div>
+<div id="layer"></div>
+<script src="/web/escritorio.js"></script>
+</body>
+</html>

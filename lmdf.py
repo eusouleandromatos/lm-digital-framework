@@ -17,6 +17,7 @@ Comandos:
     python3 lmdf.py verificar-pacotes         (no repositório-fonte) valida os pacotes, lista informação vencida e refaz o índice
     python3 .lmdf/lmdf.py status              versão, áreas e skills
     python3 .lmdf/lmdf.py cerebro             abre o Second Brain (painel do que a empresa sabe) em localhost:4777
+    python3 .lmdf/lmdf.py escritorio          abre o escritório virtual e o CRM de prospecção em localhost:4321
     python3 .lmdf/lmdf.py cofre guardar NOME  guarda uma senha do Fundador (Keychain no Mac); listar | mostrar NOME | apagar NOME
 
 Regra: tudo o que é da empresa (empresa/, memoria/, conhecimento/, aprendizado/, agentes/,
@@ -859,6 +860,18 @@ def cmd_cerebro(a) -> int:
     return subprocess.run(args, cwd=str(destino)).returncode
 
 
+def cmd_escritorio(a) -> int:
+    """Abre o escritório virtual e o CRM de prospecção (servidor em .lmdf/escritorio/servidor.py)."""
+    import subprocess
+    destino = destino_de(a.pasta)
+    servidor = destino / ".lmdf" / "escritorio" / "servidor.py"
+    if not servidor.exists():
+        return erro("o escritório não está nesta instalação. Rode: python3 .lmdf/lmdf.py atualizar")
+    (destino / "escritorio" / "dados").mkdir(parents=True, exist_ok=True)
+    args = [sys.executable, str(servidor), "--porta", str(a.porta)] + (["--sem-abrir"] if a.sem_abrir else [])
+    return subprocess.run(args, cwd=str(destino)).returncode
+
+
 def cmd_requisitos(a) -> int:
     faltam = verificar_requisitos()
     if a.instalar and faltam:
@@ -938,6 +951,9 @@ def cmd_instalar(a) -> int:
         trocar(nucleo / "ganchos", destino / ".lmdf" / "ganchos")
     if (nucleo / "cerebro").is_dir():
         trocar(nucleo / "cerebro", destino / ".lmdf" / "cerebro")
+    if (nucleo / "escritorio").is_dir():
+        trocar(nucleo / "escritorio", destino / ".lmdf" / "escritorio")
+        copiar_se_nao_existe(modelos / "escritorio", destino / "escritorio")
 
     gravar_cadastro(destino, respostas)
     gerar_catalogo(destino)
@@ -954,6 +970,7 @@ def cmd_instalar(a) -> int:
     print(f"- Skills ligadas: {criados // 2}")
     print(f"Próximo passo: cd {destino} && claude  e peça o primeiro trabalho (a entrevista completa, /entrevista-inicial, é opcional)")
     print(f"Second Brain (o painel do que a empresa sabe): python3 {destino}/.lmdf/lmdf.py cerebro")
+    print(f"Escritório virtual e CRM de prospecção: python3 {destino}/.lmdf/lmdf.py escritorio")
     if not a.sim and perguntar("Abrir o Second Brain no navegador agora? (s/n)", "s", False).lower().startswith("s"):
         import subprocess
         print("Abrindo em http://localhost:4777 (Ctrl+C para parar)")
@@ -1001,6 +1018,9 @@ def cmd_atualizar(a) -> int:
         trocar(origem / "nucleo" / "ganchos", destino / ".lmdf" / "ganchos")
     if (origem / "nucleo" / "cerebro").is_dir():
         trocar(origem / "nucleo" / "cerebro", destino / ".lmdf" / "cerebro")
+    if (origem / "nucleo" / "escritorio").is_dir():
+        trocar(origem / "nucleo" / "escritorio", destino / ".lmdf" / "escritorio")
+        copiar_se_nao_existe(origem / "nucleo" / "modelos" / "escritorio", destino / "escritorio")
     gerar_catalogo(destino)
     if not gerar_catalogo_de_skills(destino):
         avisos.append("organizacao/catalogo-de-skills.md não tem as marcas do trecho do núcleo "
@@ -1191,6 +1211,8 @@ def main() -> int:
     s.add_argument("--confirmar", action="store_true"); s.add_argument("--pasta")
     s = sub.add_parser("cerebro", help="abre o Second Brain da empresa em localhost"); s.add_argument("--pasta")
     s.add_argument("--porta", type=int, default=4777); s.add_argument("--sem-abrir", action="store_true")
+    s = sub.add_parser("escritorio", help="abre o escritório virtual e o CRM de prospecção em localhost"); s.add_argument("--pasta")
+    s.add_argument("--porta", type=int, default=4321); s.add_argument("--sem-abrir", action="store_true")
     s = sub.add_parser("requisitos", help="confere o que a máquina precisa ter (git, claude, gh, yt-dlp...)")
     s.add_argument("--instalar", action="store_true", help="instala o que falta pelo brew ou pipx")
     s = sub.add_parser("salvar", help="guarda a empresa no git (um commit)"); s.add_argument("--pasta")
@@ -1207,7 +1229,7 @@ def main() -> int:
     return {"instalar": cmd_instalar, "atualizar": cmd_atualizar, "areas": cmd_areas,
             "sincronizar": cmd_sincronizar, "status": cmd_status,
             "nichos": cmd_nichos, "verificar-pacotes": cmd_verificar_pacotes,
-            "salvar": cmd_salvar, "pedidos": cmd_pedidos, "requisitos": cmd_requisitos, "cerebro": cmd_cerebro, "cofre": cmd_cofre}[a.comando](a)
+            "salvar": cmd_salvar, "pedidos": cmd_pedidos, "requisitos": cmd_requisitos, "cerebro": cmd_cerebro, "escritorio": cmd_escritorio, "cofre": cmd_cofre}[a.comando](a)
 
 
 if __name__ == "__main__":
