@@ -285,3 +285,11 @@ AgentIA (entregas/diretoria/2026-12-01-auditoria-subagentes-vs-skills.md).
   Lições, Quem é quem, Nossa empresa, Trabalhos entregues.
 - Servidor envia `Cache-Control: no-store` e os arquivos levam versão na URL: a atualização do framework aparece
   sem limpar cache.
+
+## 2026-12-01 · Versão 2.3.1 · Sem voz, busca por ⌘K
+
+- **Decisão do Fundador:** a voz do sistema ficou ruim e sai ("Vamos deixar sem voz"). A barra de busca fixa no topo
+  também sai.
+- Tela: botão "Ouvir" e leitura em voz removidos. A busca virou uma paleta que abre com ⌘K (ou Ctrl+K), com a tecla
+  `/` ou pelo botão "Buscar" no dock, e fecha com Esc. Os resultados aparecem dentro da paleta, abaixo do campo.
+  O topo guarda só o "?" de ajuda e o relógio.
