@@ -9,6 +9,7 @@ alcada: 1              # 1 executor | 2 sênior ou diretor | 3 CEO
 status: disponivel     # ativo | disponivel | arquivado
 assinatura: "[Nome Sobrenome] - [SIGLA ou Cargo]:"   # começa toda fala (Artigo 11)
 ferramentas_claude: ""
+executa_como: ""        # vazio = skill de cargo (padrão). "ferramenta" = subagente isolado, só para leitura pesada ou paralelo
 modelo: ""               # opcional: fable, opus, sonnet, haiku ou herdar. Vazio = automático pela alçada (3 fable, 2 e 1 sonnet)
 bot_orca: ""             # opcional. Vazio = automático: diretor ganha um bot com o primeiro nome; o time entra no bot do chefe   # opcional: lista fechada do subagente (ex.: Read, Write, Edit, Skill). Vazio = as da sessão
 ativado_em: null

@@ -24,6 +24,7 @@ Só usa a biblioteca padrão do Python.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import datetime as dt
 import json
 import subprocess
@@ -283,6 +284,114 @@ Termine sempre com:
     return "\n".join(topo) + "\n" + corpo
 
 
+MARCA_CARGO = "<!-- gerado por .lmdf/lmdf.py sincronizar a partir de agentes/"
+
+
+def _secao_lista(ficha: Path, titulo: str) -> str:
+    texto = secao(ficha, titulo)
+    return texto if texto else "- (ver a ficha)"
+
+
+def texto_da_skill_de_cargo(slug: str, ficha: Path) -> str:
+    """O cargo como skill: o chapéu que a CEO veste dentro da mesma conversa (Artigo 13, versão 2.0)."""
+    d = ler_frontmatter(ficha)
+    nome, cargo, sigla = d.get("nome", slug), d.get("cargo", slug), d.get("sigla", "")
+    titulo = f"{cargo} ({sigla})" if sigla else cargo
+    assinatura = d.get("assinatura") or f"{nome} - {sigla or cargo}:"
+    chefe = d.get("reporta_a", "CEO")
+    entrega = _resumo_entrega(ficha) or "ver a ficha"
+    descricao = (f"Cargo {titulo}: {nome}, área {d.get('area', '?')}, reporta a {chefe}. Carregue esta skill sempre que "
+                f"o pedido for deste cargo: {entrega} Só este cargo faz esse trabalho (Constituição, Artigo 13).")
+    eh_ti = (d.get("area") or "").strip().lower() in ("tecnologia", "ti")
+    regra_ti = ("- Você é do TI: configurar ferramenta, conector, credencial, MCP e nuvem é com você (Artigo 13, item 6).\n"
+                "  Registre cada configuração em `organizacao/carteira-de-ferramentas.md` e nunca mostre segredo."
+                if eh_ti else
+                "- Configurar ferramenta, conector, credencial, MCP ou nuvem é do TI (Artigo 13, item 6). Se faltar uma\n"
+                "  ferramenta, não configure: diga o que falta e peça ao TI.")
+    return f"""---
+name: cargo-{slug}
+description: {_aspas(descricao)}
+metadata:
+  dono: CHRO
+  area: {d.get("area", "?")}
+  versao: "gerada"
+  verificado_em: "{d.get("ativado_em") or "?"}"
+  ferramentas: as do time em organizacao/carteira-de-ferramentas.md
+---
+
+{MARCA_CARGO}{slug}/ficha.md. Não edite aqui: mude a ficha e rode o sincronizar. -->
+
+# {nome} · {titulo}
+
+Com esta skill carregada, você fala e decide como **{nome}, {titulo}**, dentro da mesma conversa, com tudo o que já
+foi dito. Toda fala começa com `{assinatura}` (Artigo 11). O chefe direto é {chefe}.
+
+## Antes de agir
+
+Leia `agentes/{slug}/memoria.md` (correções e preferências do Fundador para este cargo) e, se o trabalho pedir,
+`agentes/{slug}/conhecimento.md` e `agentes/{slug}/identidade.md`.
+
+## O que entrega
+{_secao_lista(ficha, "O que entrega")}
+
+## Decide sozinho
+{_secao_lista(ficha, "Decide sozinho (alçada)") if secao(ficha, "Decide sozinho (alçada)") else _secao_lista(ficha, "Decide sozinha (alçada)")}
+
+## Sobe
+{_secao_lista(ficha, "Sobe para o chefe") if secao(ficha, "Sobe para o chefe") else _secao_lista(ficha, "Sobe")}
+
+## Não faz (Artigo 13)
+{_secao_lista(ficha, "Não faz (Artigo 13)")}
+- O que é de outro cargo: diga de quem é e carregue a skill desse cargo, em vez de fazer.
+{regra_ti}
+
+## Especialidades
+Para uma tarefa com procedimento próprio (emitir nota, montar campanha, publicar), carregue a skill da especialidade
+listada em `organizacao/catalogo-de-skills.md`. Sem especialidade para a tarefa: proponha ao Fundador criar uma
+(skill `contratar-especialista`).
+
+## Travas
+{_secao_lista(ficha, "Travas")}
+- Nada sai da empresa (publicar, enviar, gastar, apagar) sem o aprovado do Fundador (Artigo 1), a não ser pelos
+  atalhos de `organizacao/matriz-de-decisao.md` que têm este cargo como executor, dentro do teto e da regra de parada.
+
+## Ao terminar
+Entregue em até 10 linhas, com a assinatura: o que foi feito, os arquivos, o que precisa de aprovado e o que é de
+outro cargo. Aprendeu ou foi corrigido? `registrar-memoria` em `agentes/{slug}/memoria.md`, no mesmo turno.
+"""
+
+
+def sincronizar_cargos(destino: Path) -> tuple[int, int]:
+    """Gera skills/cargo-<slug>/SKILL.md para cada agente ativo (menos a CEO). Só mexe no que ele mesmo gerou."""
+    base = destino / "agentes"
+    pasta = destino / "skills"
+    ativos = {}
+    if base.is_dir():
+        for p in sorted(base.iterdir()):
+            ficha = p / "ficha.md"
+            if p.name.startswith("_") or p.name == "ceo" or not ficha.exists():
+                continue
+            if ler_frontmatter(ficha).get("status", "") == "ativo":
+                ativos[p.name] = ficha
+    gerados = removidos = 0
+    for slug, ficha in ativos.items():
+        alvo = pasta / f"cargo-{slug}" / "SKILL.md"
+        novo = texto_da_skill_de_cargo(slug, ficha)
+        if alvo.exists() and MARCA_CARGO not in alvo.read_text(encoding="utf-8"):
+            continue  # escrita à mão: não sobrescreve
+        if not alvo.exists() or alvo.read_text(encoding="utf-8") != novo:
+            alvo.parent.mkdir(parents=True, exist_ok=True)
+            alvo.write_text(novo, encoding="utf-8")
+            gerados += 1
+    if pasta.is_dir():
+        for p in pasta.glob("cargo-*"):
+            skill = p / "SKILL.md"
+            if p.name[6:] not in ativos and skill.exists() and MARCA_CARGO in skill.read_text(encoding="utf-8"):
+                shutil.rmtree(p)
+                removidos += 1
+    return gerados, removidos
+
+
 def sincronizar_agentes(destino: Path) -> tuple[int, int, list[str]]:
     """Gera .claude/agents/<slug>.md para cada agente ativo (menos a CEO, que é a sessão principal).
     Só mexe em arquivos que ele mesmo gerou."""
@@ -294,7 +403,9 @@ def sincronizar_agentes(destino: Path) -> tuple[int, int, list[str]]:
             ficha = p / "ficha.md"
             if p.name.startswith("_") or p.name == "ceo" or not ficha.exists():
                 continue
-            if ler_frontmatter(ficha).get("status", "") == "ativo":
+            d = ler_frontmatter(ficha)
+            # 2.0: cargo roda como skill; só vira subagente quem a ficha declara `executa_como: ferramenta`
+            if d.get("status", "") == "ativo" and (d.get("executa_como") or "").strip().lower() == "ferramenta":
                 ativos[p.name] = ficha
     gerados = removidos = 0
     pulados = []
@@ -637,11 +748,29 @@ def cmd_requisitos(a) -> int:
     return 1 if any(obrig for _, _, obrig, _ in faltam) else 0
 
 
+CODIGO_HASH = "cdb339ed690c7eddcd289f99a95ee6a5f1a7ba14972253fd9e711579f29c7b79"  # sha256 do código de instalação; não é segurança, é a porteira de quem recebeu o framework
+
+
+def conferir_codigo(codigo: str | None, automatico: bool) -> bool:
+    """A instalação pede um código. Quem não tem, não instala."""
+    for tentativa in range(3):
+        valor = codigo if codigo else perguntar("Código de instalação", "", automatico)
+        if hashlib.sha256((valor or "").strip().encode()).hexdigest() == CODIGO_HASH:
+            return True
+        if codigo or automatico:
+            return False
+        print("Código incorreto.")
+        codigo = None
+    return False
+
+
 def cmd_instalar(a) -> int:
     destino = Path(a.destino).expanduser().resolve()
     origem = origem_de(destino)
     if (destino / ".lmdf").exists():
         return erro(f"{destino} já tem uma instalação. Use: python3 {destino}/.lmdf/lmdf.py atualizar")
+    if not conferir_codigo(a.codigo, a.sim):
+        return erro("código de instalação inválido. Peça o código a quem passou o framework.")
     faltam = verificar_requisitos()
     obrigatorios = [f for f in faltam if f[2]]
     if obrigatorios and not a.sim:
@@ -681,11 +810,16 @@ def cmd_instalar(a) -> int:
     for pasta in ("organizacao", "empresa", "conhecimento", "memoria", "aprendizado"):
         copiar_se_nao_existe(modelos / pasta, destino / pasta)
     copiar_se_nao_existe(nucleo / "agentes", destino / "agentes")
-    for pasta in ("skills", "memoria/diario", "conhecimento/notas", "conhecimento/fontes"):
+    for pasta in ("skills", "memoria/diario", "conhecimento/notas", "conhecimento/fontes", "metodos", "casos", "entrada"):
         (destino / pasta).mkdir(parents=True, exist_ok=True)
+    for rel in ("casos/README.md", "casos/_modelo-de-caso.md", "entrada/README.md"):
+        copiar_se_nao_existe(modelos / rel, destino / rel)
+    if (nucleo / "ganchos").is_dir():
+        trocar(nucleo / "ganchos", destino / ".lmdf" / "ganchos")
 
     gravar_cadastro(destino, respostas)
     gerar_catalogo(destino)
+    sincronizar_cargos(destino)
     criados, _ = sincronizar_skills(destino)
     sincronizar_agentes(destino)
     gerar_catalogo_de_skills(destino)
@@ -696,7 +830,7 @@ def cmd_instalar(a) -> int:
     print(f"LM Digital Framework {versao(origem)} instalado em {destino}")
     print(f"- Áreas instaladas: {', '.join(areas_instaladas(destino))}")
     print(f"- Skills ligadas: {criados // 2}")
-    print(f"Próximo passo: cd {destino} && claude  →  /entrevista-inicial")
+    print(f"Próximo passo: cd {destino} && claude  e peça o primeiro trabalho (a entrevista completa, /entrevista-inicial, é opcional)")
     return 0
 
 
@@ -731,15 +865,22 @@ def cmd_atualizar(a) -> int:
             trocar(origem / "nichos" / nicho, destino / ".lmdf" / "nichos" / nicho)
     avisos = migrar_portas(origem, destino) + avisos_de_migracao(destino, aplicar=a.aplicar_ajustes)
     # modelos novos que a empresa ainda não tem (só acrescenta; nunca troca o que já existe)
-    for rel in ("organizacao/rotinas/README.md", "organizacao/rotinas/_modelo.md"):
+    for rel in ("organizacao/rotinas/README.md", "organizacao/rotinas/_modelo.md", "casos/README.md",
+                "casos/_modelo-de-caso.md", "entrada/README.md"):
         copiar_se_nao_existe(origem / "nucleo" / "modelos" / rel, destino / rel)
+    for pasta in ("metodos", "casos", "entrada"):
+        (destino / pasta).mkdir(parents=True, exist_ok=True)
+    if (origem / "nucleo" / "ganchos").is_dir():
+        trocar(origem / "nucleo" / "ganchos", destino / ".lmdf" / "ganchos")
     gerar_catalogo(destino)
     if not gerar_catalogo_de_skills(destino):
         avisos.append("organizacao/catalogo-de-skills.md não tem as marcas do trecho do núcleo "
                       f"({INICIO_SKILLS} … {FIM_SKILLS}); a tabela das skills de base não foi atualizada.")
+    cg, cr = sincronizar_cargos(destino)
     sincronizar_skills(destino)
     gerados, removidos, pulados = sincronizar_agentes(destino)
     print(f"Núcleo atualizado: {antes} → {depois}. Dados da empresa intactos.")
+    print(f"- Skills de cargo: {cg} gerada(s) ou atualizada(s), {cr} removida(s).")
     print(f"- Subagentes dos cargos ativos: {gerados} gerado(s) ou atualizado(s), {removidos} removido(s).")
     for slug in pulados:
         avisos.append(f".claude/agents/{slug}.md foi escrito à mão e não foi sobrescrito.")
@@ -874,10 +1015,12 @@ def cmd_verificar_pacotes(a) -> int:
 
 def cmd_sincronizar(a) -> int:
     destino = destino_de(a.pasta)
+    cg, cr = sincronizar_cargos(destino)
+    print(f"Skills de cargo: {cg} gerada(s) ou atualizada(s), {cr} removida(s).")
     criados, removidos = sincronizar_skills(destino)
     print(f"Atalhos de skills: {criados} criado(s), {removidos} removido(s).")
     gerados, apagados, pulados = sincronizar_agentes(destino)
-    print(f"Subagentes dos cargos ativos: {gerados} gerado(s) ou atualizado(s), {apagados} removido(s).")
+    print(f"Subagentes (só quem executa como ferramenta): {gerados} gerado(s) ou atualizado(s), {apagados} removido(s).")
     for slug in pulados:
         print(f"- .claude/agents/{slug}.md foi escrito à mão e não foi sobrescrito.")
     return 0
@@ -905,6 +1048,7 @@ def main() -> int:
     sub = p.add_subparsers(dest="comando", required=True)
     s = sub.add_parser("instalar", help="instala numa pasta nova"); s.add_argument("destino")
     s.add_argument("--sim", action="store_true", help="aceita todas as respostas padrão do cadastro rápido")
+    s.add_argument("--codigo", help="código de instalação (senão, é perguntado)")
     s = sub.add_parser("nichos"); s.add_argument("--pasta"); s.add_argument("--adicionar"); s.add_argument("--remover")
     s.add_argument("--confirmar", action="store_true")
     sub.add_parser("verificar-pacotes", help="(mantenedor) valida os pacotes e refaz o índice de nichos")

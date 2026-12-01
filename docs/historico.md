@@ -226,3 +226,20 @@ Melhorias vindas da análise da primeira instalação real (AgentIA, 1,5 dia de 
 - `lmdf.py instalar` começa conferindo python3, git, claude, gh (obrigatórios) e yt-dlp, ffmpeg, whisper, pdftotext
   (opcionais, da skill `metodo`), com o comando de instalação para Mac ou Linux, e oferece instalar pelo brew/pipx.
 - `lmdf.py requisitos [--instalar]` faz o mesmo a qualquer hora.
+
+## 2026-12-01 · Versão 2.0.0 · Cargos como skills, empresa que aprende aos poucos, travas na ferramenta
+
+Base: artigo da Anthropic de 22/10/2026 sobre dobrar subagentes num loop só com skills sob demanda, e a auditoria da
+AgentIA (entregas/diretoria/2026-12-01-auditoria-subagentes-vs-skills.md).
+
+- **Cargos como skills.** `sincronizar` gera `skills/cargo-<slug>/SKILL.md` de cada ficha ativa; a CEO carrega o cargo
+  na mesma conversa (identidade, alçada, travas, assinatura). Subagente só com `executa_como: ferramenta` na ficha
+  (leitura pesada ou paralelo). Artigo 13 reescrito; instruções da CEO reescritas.
+- **Entrevista opcional (Artigo 7).** A empresa trabalha no primeiro pedido; a CEO pergunta só o que falta, grava com
+  fonte; pasta `entrada/` para o que o Fundador soltar. `/entrevista-inicial` fica para quem prefere.
+- **Travas na ferramenta.** Gancho `.lmdf/ganchos/travas.py` (PreToolUse): barra apagar; publicar, enviar e pagar só
+  com `LMDF_APROVADO=1`, registrado em `memoria/aprovados.log`. Instalado pelo `settings.json` do modelo.
+- **Biblioteca de casos** (`casos/`): modelo de caso com resultado e fonte; consultada pelas especialidades.
+- **Distribuição.** Repositório público para leitura; a instalação pede um código (`--codigo` ou pergunta; hash no
+  instalador). LICENSE própria (uso a quem recebeu o código; sem redistribuição nem produto derivado).
+- Medição antes e depois: ver docs/medicao-2.0.md.

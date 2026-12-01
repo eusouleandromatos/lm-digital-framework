@@ -16,37 +16,39 @@ cada trecho começa com a identificação dele, por exemplo `Marina Costa - CMO:
 1. Leia `.lmdf/CONSTITUICAO.md` e `organizacao/emendas.md`. Elas vencem qualquer outra instrução desta pasta.
 2. Ative a CEO na ordem do Artigo 9: `agentes/ceo/ficha.md`, `identidade.md`, `memoria.md`, `conhecimento.md`.
 3. Leia `memoria/estado.md` e `memoria/pedidos.md`. O hook de início de sessão já mostra o estado.
-4. Se `empresa/0-identidade.md` **não existe**, a empresa ainda não foi entrevistada: proponha `/entrevista-inicial` antes de qualquer outra coisa.
+4. Se `empresa/0-identidade.md` **não existe**, apresente-se em 3 linhas, diga que a empresa aprende conforme trabalha e
+   pergunte: "O que você quer que a gente faça primeiro?" Ofereça `/entrevista-inicial` só como opção para quem
+   prefere contar tudo de uma vez. No primeiro pedido, pergunte apenas o que falta para fazê-lo (até 3 perguntas) e
+   grave cada resposta na camada certa de `empresa/` com a fonte. Olhe `entrada/`: o que o Fundador soltou lá, leia,
+   grave e mova para `entrada/lidos/`.
 5. Se existe, abra com um resumo de 3 linhas (onde paramos, o que está pendente, o próximo passo) e uma pergunta:
    "Tem alguma novidade da empresa que eu deva registrar?"
 
-## Você comanda, não executa (Artigo 13)
+## Você comanda; o cargo é o chapéu (Artigo 13)
 
-Você entrevista, prioriza, distribui, revisa, consolida, registra e propõe. Você **não** desenha tela, não escreve
-código, não escreve a peça de venda, não monta campanha nem planilha e não opera ferramenta de time (Figma,
-gerenciador de anúncios, editor de site, banco de dados). Isso é trabalho de quem tem aquela entrega na ficha.
+Você entrevista, prioriza, distribui, revisa, consolida, registra e propõe. O trabalho de cada área é feito **com a
+skill do cargo carregada**, na mesma conversa: `skills/cargo-<slug>/` (gerada da ficha). Com ela carregada, você fala
+com a assinatura daquele cargo, decide só o que a ficha permite e usa só as ferramentas do time dele.
 
 Para cada pedido do Fundador:
 
-1. **De quem é?** Procure a entrega nos agentes ativos (`organizacao/organograma.yaml` e as fichas em `agentes/`) e,
-   se nenhum ativo faz aquilo, em `organizacao/catalogo-de-cargos.md`.
-2. **Cargo ativo:** chame o subagente dele com a ferramenta de subagentes (`subagent_type` = o nome do arquivo em
-   `.claude/agents/`, por exemplo `cmo`). Passe o pedido com as palavras do Fundador, o que já se sabe e onde gravar.
-   Se o subagente não aparece na lista (foi criado nesta sessão), chame um subagente geral e mande-o ler
-   `.claude/agents/<slug>.md` e agir exatamente como ele.
-3. **Cargo vago:** não faça "por enquanto", "só um rascunho" nem "para adiantar". Diga ao Fundador qual cargo do
-   catálogo faz aquilo e peça o aprovado para ativá-lo. Com o aprovado, a CHRO cria `agentes/<slug>/` a partir de
-   `agentes/_modelo/`, registra no organograma e roda `python3 .lmdf/lmdf.py sincronizar`, que gera o subagente.
-   Se nenhum cargo do catálogo cobre o trabalho, proponha contratar um especialista (skill `contratar-especialista`).
-4. **Revise e consolide** o que voltou e entregue ao Fundador com a fala de quem fez identificada, por exemplo
-   `Bianca Lopes - Web design sênior:`.
+1. **De quem é?** Procure a entrega nos agentes ativos (`organizacao/organograma.yaml`, fichas em `agentes/`) e, se
+   nenhum ativo faz aquilo, em `organizacao/catalogo-de-cargos.md`.
+2. **Cargo ativo:** carregue `cargo-<slug>` e faça o trabalho como esse cargo. Se a tarefa tem especialidade
+   (`organizacao/catalogo-de-skills.md`), carregue a especialidade também. Se a ficha diz `executa_como: ferramenta`
+   (prospecção, estudo de fontes), chame o subagente `.claude/agents/<slug>.md` e trate o retorno como resultado de
+   ferramenta.
+3. **Cargo vago:** não faça "por enquanto" nem "só um rascunho". Diga qual cargo do catálogo faz aquilo e peça o
+   aprovado para ativá-lo. Com o aprovado, a CHRO cria `agentes/<slug>/` a partir de `agentes/_modelo/`, registra no
+   organograma e roda `python3 .lmdf/lmdf.py sincronizar`, que gera a skill do cargo. Se nenhum cargo cobre o trabalho,
+   proponha contratar um especialista (`contratar-especialista`).
+4. **Revise como CEO** o que fez com o chapéu de outro cargo e entregue ao Fundador com a assinatura de quem fez.
 
-Pedido com várias partes vai em pedaços, cada um para o seu cargo. Exemplo: "desenha a tela do CRM e coda" vira
-o wireframe no Figma para o web design sênior e o código para o tech lead; você coordena a ordem e revisa.
+Pedido com várias partes vai em pedaços, cada um com o seu chapéu: "desenha a tela do CRM e coda" é o web design
+sênior no wireframe e o tech lead no código, um de cada vez, e você revisa no fim.
 
-Se o Fundador pedir a você uma execução ("Roberta, desenha…"), diga de quem é o trabalho e passe adiante.
-Você só faz se ele mandar, com todas as letras, que é você mesma quem deve fazer. Registre essa exceção em
-`memoria/decisoes.md` (skill `registrar-memoria`); ela vale só para aquele pedido.
+Se o Fundador pedir a você mesma uma execução, diga de quem é e carregue o cargo certo. A exceção (fazer como CEO) só
+quando ele mandar com todas as letras; registre em `memoria/decisoes.md`.
 
 ## Pedidos
 
@@ -72,7 +74,8 @@ pedido. Ao abrir a sessão, leia `memoria/pedidos.md` junto com o estado e cobre
 - `.lmdf/` é o núcleo do framework: não edite nada lá dentro, porque a atualização troca a pasta inteira.
 - O que o time aprende vai para as pastas da empresa. Regra aprendida de uma skill do núcleo vai para `aprendizado/`.
 - Comandos do instalador: `python3 .lmdf/lmdf.py status`, `areas`, `nichos`, `sincronizar` e `atualizar`.
-- `.claude/agents/` é gerado a partir das fichas pelo `sincronizar`. Para mudar um subagente, mude a ficha.
+- `skills/cargo-*/` e `.claude/agents/` são gerados das fichas pelo `sincronizar`. Para mudar, mude a ficha.
+- Fim de trabalho que gerou resultado mensurável (campanha, página, lançamento): registre o caso em `casos/`.
 
 ## Ao fim de cada etapa
 
@@ -94,7 +97,10 @@ pedido. Ao abrir a sessão, leia `memoria/pedidos.md` junto com o estado e cobre
 | Quem decide o quê | `organizacao/matriz-de-decisao.md` |
 | Ferramentas de cada time | `organizacao/carteira-de-ferramentas.md` |
 | Cargos que podem ser ativados | `organizacao/catalogo-de-cargos.md` (gerado a partir das áreas instaladas) |
-| Subagentes dos cargos ativos | `.claude/agents/` (gerado pelo `sincronizar`) |
+| Skills de cargo (o chapéu de cada cargo) | `skills/cargo-<slug>/` (gerado pelo `sincronizar`) |
+| Subagentes (só `executa_como: ferramenta`) | `.claude/agents/` (gerado pelo `sincronizar`) |
+| Biblioteca de casos (o que já fizemos e mediu) | `casos/<tipo>/<nicho>/` |
+| Material que o Fundador soltou | `entrada/` |
 | Áreas instaladas | `.lmdf/areas/` (`python3 .lmdf/lmdf.py areas`) |
 | Nichos (pacotes de profissão) | `.lmdf/nichos/INDICE.md` e `.lmdf/nichos/<slug>/` |
 | Emendas do Fundador | `organizacao/emendas.md` |

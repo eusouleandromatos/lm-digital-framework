@@ -1,6 +1,6 @@
 # Arquitetura
 
-> Como o LM Digital Framework é montado e por quê. Versão 1.5.0.
+> Como o LM Digital Framework é montado e por quê. Versão 2.0.0.
 
 ## Produto e instalação
 
@@ -45,7 +45,7 @@ atualizar o núcleo quando sair versão nova (os dados ficam intactos)
 |---|---|---|
 | **Leis** | Uma Constituição curta que vence qualquer outro arquivo, com as emendas da empresa por cima | `.lmdf/CONSTITUICAO.md` + `organizacao/emendas.md` |
 | **Empresa em camadas** | A empresa descrita em 5 camadas, da identidade à operação, cada uma com prazo de revisão | `empresa/` |
-| **Agentes em quatro arquivos** | Ficha, identidade, memória e conhecimento, ativados sempre na mesma ordem. Cada agente ativo vira um subagente gerado da ficha, e só ele faz o trabalho do cargo (Artigo 13) | `agentes/<cargo>/` + `.claude/agents/` |
+| **Agentes em quatro arquivos** | Ficha, identidade, memória e conhecimento. Cada agente ativo vira uma **skill de cargo** gerada da ficha, que a CEO carrega na mesma conversa (o chapéu); subagente só para quem executa como ferramenta (Artigo 13, v2.0) | `agentes/<cargo>/` + `skills/cargo-*/` |
 | **Conhecimento com fonte** | Notas com fonte, data, confiança e prazo de revisão, listadas num índice | `conhecimento/` |
 | **Memória escrita** | Estado, decisões, diário e regras aprendidas, escritos no mesmo turno e nunca apagados | `memoria/` + `aprendizado/` |
 

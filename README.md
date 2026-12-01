@@ -6,10 +6,20 @@ Instale numa pasta e o Claude Code (ou o Codex) vira uma empresa com hierarquia:
 uma **CEO** de IA, uma diretoria que se forma conforme o seu negócio e especialistas que aprendem e não esquecem.
 Serve para qualquer área: contador, clínica, loja física, infoprodutor, agência, prestador de serviço.
 
-## Acesso
+## Como instalar
 
-O framework é distribuído **só por convite**. Quem recebeu o convite no GitHub segue o passo a passo de
-`docs/acesso-por-convite.md`.
+O repositório é público para leitura; a instalação pede um **código** que você recebe de quem te passou o framework.
+
+```bash
+gh repo clone eusouleandromatos/lm-digital-framework ~/.lmdf-fonte   # ou: git clone https://github.com/eusouleandromatos/lm-digital-framework ~/.lmdf-fonte
+python3 ~/.lmdf-fonte/lmdf.py instalar ~/minha-empresa
+```
+
+O instalador confere o que a máquina precisa (git, Claude Code, gh e, opcionalmente, yt-dlp, ffmpeg, whisper e
+pdftotext), pede o código, faz 4 perguntas e cria a empresa. Depois: `cd ~/minha-empresa && claude` e peça o primeiro
+trabalho. A empresa aprende conforme trabalha; a entrevista completa (`/entrevista-inicial`) é opcional.
+
+Uso conforme a [licença](LICENSE).
 
 ## Instalar
 

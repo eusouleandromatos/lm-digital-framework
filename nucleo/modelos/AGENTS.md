@@ -8,7 +8,7 @@ Este repositório segue as mesmas regras do `CLAUDE.md`. Leia, nesta ordem:
 4. `memoria/estado.md` (onde paramos).
 
 As skills ficam em `skills/`. A pasta `.agents/skills/` aponta para ela.
-Cada cargo ativo tem um subagente em `.claude/agents/<slug>.md`: o trabalho de um cargo é feito por ele (Artigo 13).
+Cada cargo ativo tem uma skill em `skills/cargo-<slug>/`: o trabalho do cargo é feito com ela carregada, na mesma conversa (Artigo 13). Subagente só para quem a ficha marca `executa_como: ferramenta`.
 
 ## Regras desta empresa
 

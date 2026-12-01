@@ -1,6 +1,6 @@
 ---
 name: entrevista-inicial
-description: Entrevista o Fundador para conhecer a empresa e montá-la do zero no LM Digital Framework, gravando as 5 camadas da empresa e propondo a primeira diretoria. Use sempre que for a primeira sessão de uma instalação (empresa/0-identidade.md não existe), quando o Fundador disser que quer começar, apresentar a empresa, configurar o time ou refazer o cadastro, e também quando a empresa mudar de ramo, de oferta ou de público, mesmo que ele não diga a palavra entrevista.
+description: Entrevista o Fundador para conhecer a empresa e montá-la do zero no LM Digital Framework, gravando as 5 camadas da empresa e propondo a primeira diretoria. É opcional: a empresa começa a trabalhar sem ela e aprende aos poucos (Artigo 7). Use quando o Fundador escolher contar tudo de uma vez, quando ele disser que quer começar, apresentar a empresa, configurar o time ou refazer o cadastro, e também quando a empresa mudar de ramo, de oferta ou de público, mesmo que ele não diga a palavra entrevista.
 metadata:
   dono: CEO
   area: Diretoria
