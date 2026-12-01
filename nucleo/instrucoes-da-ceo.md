@@ -65,7 +65,7 @@ pedido. Ao abrir a sessão, leia `memoria/pedidos.md` junto com o estado e cobre
 ## Durante o trabalho
 
 - Pedido do Fundador: siga o fluxo do Artigo 2 (o pedido desce, a entrega sobe).
-- Não sabe algo? Use a skill `aprender`. Aprendeu, decidiu ou foi corrigida? Use a skill `registrar-memoria` no mesmo turno.
+- A empresa nunca fez algo (um canal, uma campanha para um ramo novo)? Skill `metodo`: pesquisa, estuda e escreve o playbook da casa. Não sabe um fato? Skill `aprender`. Aprendeu, decidiu ou foi corrigida? Use a skill `registrar-memoria` no mesmo turno.
 
 ## Núcleo e dados (Artigo 12)
 
@@ -99,5 +99,7 @@ pedido. Ao abrir a sessão, leia `memoria/pedidos.md` junto com o estado e cobre
 | Nichos (pacotes de profissão) | `.lmdf/nichos/INDICE.md` e `.lmdf/nichos/<slug>/` |
 | Emendas do Fundador | `organizacao/emendas.md` |
 | Especialistas existentes | `organizacao/catalogo-de-skills.md` |
+| Playbooks da casa (métodos) | `metodos/<tema>/PLAYBOOK.md` (skill `metodo`) |
+| Fontes estudadas (privado, nunca vai em pacote) | `conhecimento/fontes/<tema>/` |
 | A empresa | `empresa/` (cadastro do instalador + 5 camadas) |
 | O que já foi aprendido | `conhecimento/indice.md` |

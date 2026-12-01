@@ -40,6 +40,7 @@ não servem (com o seu aprovado) e propõe os primeiros cargos. A partir daí o 
 | `python3 .lmdf/lmdf.py areas --adicionar NOME` | Traz uma área de volta |
 | `python3 .lmdf/lmdf.py nichos` | Nichos instalados e disponíveis |
 | `python3 .lmdf/lmdf.py nichos --adicionar SLUG` | Baixa o pacote de um nicho (ex.: `gestao-condominial`) |
+| `python3 .lmdf/skills/metodo/scripts/buscar_fontes.py "tema"` | Mapeia fontes do YouTube com filtro de alcance para um playbook (skill `metodo`) |
 | `python3 .lmdf/lmdf.py pedidos` | Pedidos abertos (`novo`, `mudar`, `--todos`) |
 | `python3 .lmdf/lmdf.py salvar -m "..."` | Guarda a empresa no git (um commit por etapa) |
 | `python3 .lmdf/integracoes/orca.py preparar` | Gera as almas dos bots do Orca e o plano das automações (`integracoes/orca/`) |

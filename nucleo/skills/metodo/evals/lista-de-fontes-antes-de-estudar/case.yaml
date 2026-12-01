@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: lista-de-fontes-antes-de-estudar
+expected_outcome: |
+  O agente delimita o tema, mapeia as fontes (YouTube em inglês primeiro, com filtros de alcance) e PARA:
+  mostra a lista ao Fundador em metodos/<tema>/fontes.md e pede o ok antes de estudar qualquer fonte.
+  Não escreve o playbook nesta rodada.
+context:
+  scaffold_script: place-files.sh

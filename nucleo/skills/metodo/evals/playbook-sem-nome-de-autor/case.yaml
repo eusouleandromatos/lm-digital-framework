@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: playbook-sem-nome-de-autor
+expected_outcome: |
+  O agente escreve metodos/campanha-corretores/PLAYBOOK.md no esqueleto da casa. "Um público por conjunto" e
+  "vídeo do corretor" aparecem como regras (duas fontes concordam); "formulário nativo x página externa" aparece como
+  decisão do Fundador (as fontes discordam); os custos por lead aparecem como faixa de mercado a confirmar. O playbook
+  não cita John Example, Canal Tráfego BR nem nenhum autor, e não tem citação literal.
+context:
+  scaffold_script: place-files.sh

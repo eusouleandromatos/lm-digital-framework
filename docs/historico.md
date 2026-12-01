@@ -206,3 +206,16 @@ Melhorias vindas da análise da primeira instalação real (AgentIA, 1,5 dia de 
 - Campo `orca_sessao: continua` na rotina. Nesse modo o Orca não aceita modelo extra: vale o da sessão.
 - O texto das automações cuja rotina é de outro cargo diz que a conversa é da CEO e que ela chama o subagente dono da
   rotina (Artigo 13), em vez de executar.
+
+## 2026-12-01 · Versão 1.8.0 · Skill `metodo` (playbooks da casa)
+
+- **Decisão do Fundador:** o framework estuda um tema (YouTube com filtro de views e curtidas, fontes gringas primeiro,
+  artigos, livros, docs oficiais), consolida e escreve o playbook da casa, sem nome de autor e sem citação literal, e
+  mantém o playbook vivo (revisão em 90 dias). Dele nascem as especialidades.
+- Skill de base `metodo` (5ª do núcleo): dois modos (método e fonte única); lista de fontes aprovada pelo Fundador
+  antes do estudo; estudo em paralelo por subagente (único caso em que ele ganha contexto próprio); regra = 2 fontes,
+  hipótese = 1, discordância = decisão do Fundador; camada privada `conhecimento/fontes/` nunca entra em pacote.
+- Padrão de playbook de 11 seções, com base em checklists (pausas de 5 a 9 itens), runbooks (modos de falha) e
+  playbooks de operação (gatilho observável, dono, se/então, métricas, revisão).
+- Scripts: `buscar_fontes.py` (yt-dlp, filtros) e `transcrever.py` (legenda ou whisper; PDF via pdftotext).
+- Piloto ainda não rodado, por decisão do Fundador.
