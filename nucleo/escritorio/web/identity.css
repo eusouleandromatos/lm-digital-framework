@@ -1,0 +1,36 @@
+/* ==========================================================================
+   Identidade · Leandro Matos (empresa/2-marca-e-regras.md, confirmada em 26/11/2026)
+   Só o bloco Identity da VibePrompts: cores por papel, fontes, raios e sombra.
+   A estrutura vem de vp-tokens.css e vp-base.css (biblioteca VibePrompts).
+   ========================================================================== */
+:root,
+[data-theme="dark"] {
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-display: "Inter Tight", "Inter", system-ui, sans-serif;
+  --heading-weight: var(--weight-semibold);
+
+  --color-background: #151412;        /* Noite */
+  --color-surface: #1c1b18;
+  --color-surface-raised: #23221f;
+  --color-foreground: #ece8e0;        /* Luz */
+  --color-muted: #958f85;             /* Cinza noturno */
+  --color-border: #2f2d29;
+  --color-placeholder: #2a2824;
+  --color-primary: #d4ee7c;           /* verde-limão do botão */
+  --color-primary-foreground: #151412;
+  --color-accent: #d4ee7c;
+  --color-success: #86b15a;
+  --color-warning: #e8b860;
+  --color-danger: #e5735c;
+
+  --radius-card: var(--radius-16);
+  --radius-button: var(--radius-full);
+  --radius-media: var(--radius-12);
+  --shadow-card: 0 1px 0 rgb(255 255 255 / .03) inset, 0 8px 24px rgb(0 0 0 / .32);
+
+  /* Ganchos de identidade da biblioteca */
+  --button-primary-bg: linear-gradient(120deg, #d4ee7c, #86b15a);
+  --button-primary-bg-hover: linear-gradient(120deg, #def59a, #94bf66);
+  --focus-color: #d4ee7c;
+  color-scheme: dark;
+}

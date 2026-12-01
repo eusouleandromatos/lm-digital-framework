@@ -293,3 +293,15 @@ AgentIA (entregas/diretoria/2026-12-01-auditoria-subagentes-vs-skills.md).
 - Tela: botão "Ouvir" e leitura em voz removidos. A busca virou uma paleta que abre com ⌘K (ou Ctrl+K), com a tecla
   `/` ou pelo botão "Buscar" no dock, e fecha com Esc. Os resultados aparecem dentro da paleta, abaixo do campo.
   O topo guarda só o "?" de ajuda e o relógio.
+
+## 2026-12-01 · Versão 2.4.0 · Escritório virtual e CRM de prospecção no núcleo
+
+- **Decisão do Fundador:** o escritório virtual e a tabela de prospecção têm que vir junto em toda instalação nova
+  ("tem que ir junto"). A instalação dele (AgentIA) continua como está.
+- Código em `.lmdf/escritorio/` (servidor, `crm.py`, `ponto.py`, telas e testes), trocado pela atualização. Dados em
+  `escritorio/dados/` da empresa (`crm.json`, `ponto.jsonl`), nunca tocados. `escritorio/README.md` explica o uso.
+- `python3 .lmdf/lmdf.py escritorio [--porta 4321] [--sem-abrir]` abre http://localhost:4321 (CRM em /crm).
+- O que era específico da LM Digital virou genérico: nome da empresa e do Fundador vêm de `empresa/cadastro.md`;
+  responsáveis do CRM vêm dos agentes ativos; dias e horas da agenda, palavras proibidas em mensagem e origens vêm de
+  `escritorio/config.json` (opcional, com padrões).
+- Rotinas do modelo: ponto de entrada e saída pelo `ponto.py`; prospecção e follow-up pelo `crm.py`.

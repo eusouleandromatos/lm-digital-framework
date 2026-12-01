@@ -22,3 +22,4 @@ Nenhuma ainda.
 4. Nunca dinheiro, exclusão ou senha (Artigo 1).
 5. Travou (login, aviso da plataforma, ferramenta fora do ar): parar, registrar o motivo e não insistir.
 6. Terminou: registrar o que fez (skill `registrar-memoria`) e atualizar os pedidos que andaram.
+7. Ponto: começar com `python3 .lmdf/escritorio/ponto.py entrar <agente> "..."` e terminar com `sair` (o escritório virtual mostra quem está trabalhando). Prospecção e follow-up passam pelo `.lmdf/escritorio/crm.py`.

@@ -1,0 +1,184 @@
+/* ==========================================================================
+   VibePrompts · Foundations · tokens
+   Fonte única de espaço, tipo, raio, cor e movimento. Os números vêm da régua
+   do Leandro (docs/research/2026-11-24-design-os/09-regua-decisoes-do-leandro.md)
+   e do sistema de movimento do acervo (squads/design-ops/acervo/SISTEMA-DE-MOVIMENTO.md).
+
+   Camadas:
+   1. Primitives  — escala crua (space, radius, size). Não usar direto em seção.
+   2. Semantic    — papéis (color-background, text-h2, section-padding-y...).
+                    Componentes e seções usam SÓ estes.
+   3. Identity    — cada projeto sobrescreve o bloco "Identity" (cores, fontes,
+                    raios, sombra) no arquivo identity.css dele. A estrutura não muda.
+   ========================================================================== */
+
+/* ---------- 1. Primitives ---------- */
+:root {
+  /* Space (px na régua → rem: 1rem = 16px na tela base) */
+  --space-0: 0;
+  --space-2: 0.125rem;
+  --space-4: 0.25rem;
+  --space-8: 0.5rem;
+  --space-12: 0.75rem;
+  --space-16: 1rem;
+  --space-20: 1.25rem;
+  --space-24: 1.5rem;
+  --space-32: 2rem;
+  --space-40: 2.5rem;
+  --space-48: 3rem;
+  --space-56: 3.5rem;
+  --space-64: 4rem;
+  --space-80: 5rem;
+  --space-96: 6rem;
+  --space-128: 8rem;
+
+  /* Radius */
+  --radius-0: 0;
+  --radius-4: 0.25rem;
+  --radius-8: 0.5rem;
+  --radius-12: 0.75rem;
+  --radius-16: 1rem;
+  --radius-24: 1.5rem;
+  --radius-full: 999px;
+
+  /* Control heights (alvo de toque ≥ 44) */
+  --control-44: 2.75rem;
+  --control-48: 3rem;
+  --control-56: 3.5rem;
+  --control-64: 4rem;
+}
+
+/* ---------- 2. Semantic · layout & type (celular primeiro) ---------- */
+/* Tamanhos fluidos: valor do celular em 440 px → valor do computador em 1280 px.
+   Um papel = um token (régua 09, "um papel, um tamanho"). */
+:root {
+  --text-micro: 0.5rem;                                      /*  8 →  8 */
+  --text-caption: 0.75rem;                                   /* 12 → 12 */
+  --text-small: 0.875rem;                                    /* 14 → 14 */
+  --text-body: 1rem;                                         /* 16 → 16 */
+  --text-lead: clamp(1.125rem, 1.06rem + 0.24vw, 1.25rem);   /* 18 → 20 */
+  --text-h3: clamp(1.375rem, 1.18rem + 0.71vw, 1.75rem);     /* 22 → 28 */
+  --text-h2: clamp(1.75rem, 1.49rem + 0.95vw, 2.25rem);      /* 28 → 36 */
+  --text-hero: clamp(2.25rem, 1.86rem + 1.43vw, 3rem);       /* 36 → 48 */
+  --text-display: clamp(2.5rem, 1.71rem + 2.86vw, 4rem);     /* 40 → 64 */
+  --text-giant: clamp(2.75rem, 1.57rem + 4.29vw, 5rem);      /* 44 → 80 */
+
+  --leading-tight: 1.1;
+  --leading-heading: 1.2;
+  --leading-body: 1.6;
+  --tracking-heading: -0.05em;   /* headline -5% (régua) */
+  --tracking-giant: -0.04em;
+  --tracking-caps: 0.08em;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  /* Section rhythm */
+  --section-padding-y: clamp(3.5rem, 2.57rem + 3.33vw, 5rem);        /* 56 → 80 */
+  --section-padding-y-feature: clamp(4rem, 3.07rem + 3.33vw, 6rem);  /* 64 → 96 */
+  --section-padding-y-strip: clamp(2rem, 1.07rem + 3.33vw, 3rem);    /* 32 → 48 */
+  --section-gutter: var(--space-24);                                  /* margem lateral no celular */
+  --section-inset: clamp(0.5rem, 0.24rem + 0.95vw, 1rem);            /* margem da seção-cartão: 8 → 16 */
+  --header-gap: clamp(1rem, 0.74rem + 0.95vw, 1.5rem);               /* título ↔ apoio: 16 → 24 */
+  --header-to-content: clamp(2rem, 1.48rem + 1.9vw, 3rem);           /* cabeçalho ↔ conteúdo: 32 → 48 */
+  --card-padding: var(--space-24);
+  --card-gap: clamp(1rem, 0.74rem + 0.95vw, 1.5rem);                 /* 16 → 24 */
+  --button-padding-x: clamp(2rem, 1.48rem + 1.9vw, 3rem);            /* 32 → 48 */
+  --button-height: clamp(3.5rem, 3.24rem + 0.95vw, 4rem);            /* 56 → 64 */
+
+  --container-max: 80rem;        /* 1280 */
+  --container-narrow: 48rem;     /* 768: texto longo, FAQ */
+  --hero-max-height: 50rem;      /* 800: topo nunca passa disso (régua) */
+}
+
+/* ---------- 2. Semantic · motion ---------- */
+:root {
+  --ease-out: cubic-bezier(.22, 1, .36, 1);          /* entrada padrão de bloco, hover */
+  --ease-out-strong: cubic-bezier(.16, 1, .3, 1);    /* gaveta, troca de visão */
+  --ease-out-soft: cubic-bezier(.165, .84, .44, 1);  /* itens pequenos, magnético */
+  --ease-spring: cubic-bezier(.34, 1.56, .64, 1);    /* só peça pequena: badge, toast */
+  --ease-in-out: cubic-bezier(.65, 0, .35, 1);
+  --ease-in: cubic-bezier(.55, .055, .675, .19);     /* toda saída */
+
+  --duration-micro: 200ms;      /* cor, borda, hover */
+  --duration-short: 350ms;
+  --duration-component: 500ms;  /* modal, toast, popover */
+  --duration-stage: 850ms;      /* revelar ao rolar, título, cascata */
+  --duration-data: 1100ms;      /* contador, linha que se desenha */
+
+  --motion-scale: 1;            /* relógio único: 0 com reduced motion */
+  --reveal-distance: 1.5rem;    /* 24 px */
+  --stagger: 90ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { --motion-scale: 0; }
+}
+
+/* ==========================================================================
+   3. Identity — o que cada projeto troca. Valores abaixo = tema Neutral.
+   Papéis de cor (não nomes de cor): o projeto define o que é "primary".
+   ========================================================================== */
+:root,
+[data-theme="light"] {
+  --font-sans: "Inter Variable", "Inter", system-ui, sans-serif;
+  --font-display: var(--font-sans);
+  --heading-weight: var(--weight-bold);
+
+  --color-background: #ffffff;
+  --color-surface: #f4f4f5;          /* card, faixa clara */
+  --color-surface-raised: #ffffff;   /* card sobre surface */
+  --color-foreground: #18181b;       /* texto principal */
+  --color-muted: #52525b;            /* texto de apoio */
+  --color-border: #e4e4e7;
+  --color-placeholder: #d4d4d8;      /* caixa de imagem no wireframe */
+  --color-primary: #2563eb;          /* botão principal, link */
+  --color-primary-foreground: #ffffff;
+  --color-accent: #2563eb;           /* palavra destacada (só cor de letra) */
+  --color-success: #16a34a;
+  --color-warning: #ca8a04;
+  --color-danger: #dc2626;
+
+  --radius-card: var(--radius-16);
+  --radius-button: var(--radius-full);
+  --radius-media: var(--radius-16);
+  --shadow-card: 0 1px 2px rgb(0 0 0 / .04), 0 8px 24px rgb(0 0 0 / .06);
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --color-background: #121417;
+  --color-surface: #1c1f24;
+  --color-surface-raised: #23272e;
+  --color-foreground: #f3f4f6;
+  --color-muted: #a3a9b4;
+  --color-border: #2c3038;
+  --color-placeholder: #2a2e35;
+  --color-primary: #6b9bff;
+  --color-primary-foreground: #0b0c0e;
+  --color-accent: #6b9bff;
+  --color-success: #4ade80;
+  --color-warning: #eab308;
+  --color-danger: #f87171;
+  --shadow-card: 0 1px 2px rgb(0 0 0 / .3), 0 8px 24px rgb(0 0 0 / .35);
+  color-scheme: dark;
+}
+
+/* Wireframe (etapa 2): cinza, sem identidade. Ativar com data-theme="wireframe". */
+[data-theme="wireframe"] {
+  --font-sans: "Inter Variable", "Inter", system-ui, sans-serif;
+  --font-display: var(--font-sans);
+  --color-background: #ffffff;
+  --color-surface: #f4f4f5;
+  --color-surface-raised: #ffffff;
+  --color-foreground: #27272a;
+  --color-muted: #52525b;
+  --color-border: #d4d4d8;
+  --color-placeholder: #e4e4e7;
+  --color-primary: #3f3f46;
+  --color-primary-foreground: #ffffff;
+  --color-accent: #18181b;
+  --shadow-card: none;
+  color-scheme: light;
+}

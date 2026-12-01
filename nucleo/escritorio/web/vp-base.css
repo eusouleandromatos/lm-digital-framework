@@ -1,0 +1,108 @@
+/* ==========================================================================
+   VibePrompts · Foundations · base
+   Reset mínimo, escala da tela, tipografia por papel, layout (Section/Container)
+   e o estado inicial do movimento. Importar DEPOIS de tokens.css e ANTES do
+   identity.css do projeto.
+   ========================================================================== */
+
+/* ---------- Reset ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; }
+img, picture, video, svg { display: block; max-width: 100%; }
+img, video { height: auto; }
+input, button, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: 0; padding: 0; }
+a { color: inherit; }
+p, h1, h2, h3, h4, li { overflow-wrap: break-word; }
+
+/* ---------- Escala da tela ----------
+   Até 1920 px: 1rem = 16 px. De 1920 a 2560 px a página cresce até 1,2×
+   (régua: "a página se adapta do ultrawide ao celular, letras junto"). */
+html {
+  font-size: clamp(100%, calc(100% + (100vw - 1920px) * 0.005), 120%);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-behavior: auto;
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  color: var(--color-foreground);
+  background: var(--color-background);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* ---------- Tipografia por papel ----------
+   Classes de papel, para quando a tag não basta (ex.: um h2 com cara de hero).
+   Nenhuma palavra sozinha na última linha: text-wrap balance/pretty. */
+h1, h2, h3, .text-hero, .text-h2, .text-h3, .text-display, .text-giant {
+  font-family: var(--font-display);
+  font-weight: var(--heading-weight);
+  line-height: var(--leading-heading);
+  letter-spacing: var(--tracking-heading);
+  text-wrap: balance;
+}
+h1, .text-hero    { font-size: var(--text-hero); }
+h2, .text-h2      { font-size: var(--text-h2); }
+h3, .text-h3      { font-size: var(--text-h3); letter-spacing: -0.02em; }
+.text-display     { font-size: var(--text-display); line-height: var(--leading-tight); }
+.text-giant       { font-size: var(--text-giant); line-height: 1; letter-spacing: var(--tracking-giant); }
+p, li             { text-wrap: pretty; }
+.text-lead        { font-size: var(--text-lead); line-height: 1.5; }
+.text-small       { font-size: var(--text-small); }
+.text-caption     { font-size: var(--text-caption); letter-spacing: var(--tracking-caps); text-transform: uppercase; font-weight: var(--weight-semibold); }
+.text-muted       { color: var(--color-muted); }
+/* Destaque: só cor de letra, nunca caixa de fundo (memória "destaque sem caixa"). */
+.highlight        { color: var(--color-accent); }
+/* Headline: Medium no corpo + Bold/cor na frase-chave (régua 09). */
+.headline         { font-weight: var(--weight-medium); }
+.headline strong, .headline .highlight { font-weight: var(--weight-bold); }
+
+/* ---------- Layout ---------- */
+.container {
+  width: 100%;
+  max-width: calc(var(--container-max) + var(--section-gutter) * 2);
+  margin-inline: auto;
+  padding-inline: var(--section-gutter);
+}
+.container--narrow { max-width: calc(var(--container-narrow) + var(--section-gutter) * 2); }
+
+.visually-hidden {
+  position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+  border-radius: var(--radius-4);
+}
+
+/* ---------- Movimento: estado inicial ----------
+   Sem JavaScript, ou com "reduzir movimento", tudo aparece pronto.
+   O motion.ts põe .motion-ready no <html> só quando vai animar. */
+.motion-ready [data-reveal],
+.motion-ready [data-reveal-stagger] > * {
+  opacity: 0;
+  transform: translate3d(0, var(--reveal-distance), 0);
+}
+.motion-ready [data-split] .word {
+  display: inline-block;
+  opacity: 0;
+  transform: translate3d(0, 0.6em, 0);
+}
+[data-split] .word-wrap { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.08em; margin-bottom: -0.08em; }
+
+/* Marquee (faixa infinita): só CSS, pausa no hover e fora da tela. */
+[data-marquee] { overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+[data-marquee] > .marquee-track {
+  display: flex; width: max-content; gap: var(--space-48);
+  animation: marquee calc(40s / max(var(--motion-scale), 0.0001)) linear infinite;
+}
+[data-marquee]:hover > .marquee-track,
+[data-marquee].is-offscreen > .marquee-track { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { [data-marquee] > .marquee-track { animation: none; } }
+@keyframes marquee { to { transform: translate3d(-50%, 0, 0); } }
